@@ -1,0 +1,66 @@
+#home{position:fixed;inset:0;z-index:30;overflow:auto;background:linear-gradient(90deg,#020b11ee,#08182366 50%,#02101a44),linear-gradient(0deg,#020b10fa,transparent 56%,#04132466),url(assets/arena.png) center/cover;font-size:16px}
+.landing{min-height:100%;max-width:1280px;margin:auto;display:grid;grid-template-columns:1fr 1fr;align-items:center;text-align:center;padding:64px 32px;gap:32px}
+.hTools{position:absolute;right:24px;top:16px;display:flex;gap:8px;z-index:1}
+.hTools .icon,.cycle{width:48px;height:48px;background:#04161eb5;border:thin solid #e7cd8666;border-radius:50%;display:grid;place-items:center;color:var(--gold)}
+.hTools svg,.menuItem svg,.deckLink svg{width:24px;height:24px}
+.menu h1{font:normal clamp(48px,7vw,104px)/1.1 Georgia,serif;letter-spacing:.04em;margin:8px auto;background:linear-gradient(#fffbe6 16%,#ffdf95 55%,#b08852);background-clip:text;color:transparent;filter:drop-shadow(0 0 16px #081320)}
+.crest,.kTitle,.deckLink,.heroSwitch,.rowBtns,.forgeTitle,.deckBar{display:flex;align-items:center;justify-content:center;gap:16px}
+.crest svg{width:64px;height:64px;color:#ffdf9e;filter:drop-shadow(0 0 8px #f9b85470)}
+.kTitle{font:24px var(--serif);color:#f9d491;letter-spacing:8px}
+.kTitle:before,.kTitle:after{content:"";width:80px;height:.0625em;background:linear-gradient(90deg,transparent,#e2b87a)}
+.kTitle:after{transform:rotate(180deg)}
+.menuList{display:grid;gap:8px;margin:40px auto 0;width:min(100%,344px)}
+.menuItem{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;font:700 24px var(--serif);padding:0 16px;min-height:64px;color:#ffe6af;border-block:thin solid #e0bd7666;background:linear-gradient(90deg,transparent,#071b23e6 16% 84%,transparent);text-shadow:0 0 8px #000}
+.menuItem svg{justify-self:center}
+.menuItem:first-child,.menuItem:hover:enabled{background:linear-gradient(90deg,#154e4a55,#16716b 24%,#155852 76%,#154e4a55);border-color:#ffda8b;box-shadow:inset 0 0 16px #ffda8b30;color:#fff6d8}
+.menuItem:first-child:after{content:"✦";font-size:16px;color:#ffda8b}
+.showcase{display:grid;justify-items:center;gap:24px}
+.effigy{position:relative;width:min(40vw,60vh,504px);aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(closest-side,#0a2122 60%,#5ce3cf33,transparent)}
+.effigy>svg{position:absolute;inset:0;width:100%;height:100%;color:#ffda90;filter:drop-shadow(0 0 8px #efbc5988);animation:orbit 96s linear infinite}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.spinless .effigy>svg{animation:none}
+.effigy .portrait{width:70%;box-shadow:0 0 48px #071e23}
+.effigy .face{inset:4%}
+.heroSwitch{gap:32px;text-shadow:0 0 8px black}
+.heroSwitch span{color:#b0efe2}
+.heroSwitch strong{display:block;font:700 32px var(--serif);margin-top:8px}
+.deckLink{color:var(--gold);min-height:48px;padding:0 24px;border-block:thin solid #e0bd7666;background:#091619aa;overflow-wrap:anywhere}
+#forge{width:min(96vw,1200px);max-width:96vw;max-height:96dvh;padding:32px;font-size:16px}
+.forgeTitle,.deckBar{justify-content:space-between}
+#forge h1{margin:0;font:700 32px var(--serif)}
+#forge button,#forge input,dialog select{min-height:48px;font-size:16px}
+#forge button:not(.primary){padding:0 16px;border:thin solid #bb985e80;background:#061419;color:#ffe3aa;border-radius:8px}
+#forge button:hover:enabled{border-color:var(--gold);background-color:#194546}
+#forge button:disabled{opacity:.4}
+.bench{display:grid;grid-template-columns:1fr 1.55fr 1fr;gap:16px;margin:24px auto 16px}
+.bench section{min-width:0;padding:16px;background:#030e1699;border:thin solid #70847c66;border-radius:8px}
+#forge input,dialog select{display:block;width:100%;border:thin solid #877651;background:#07191d;color:#fff1cb;margin:8px 0 16px;padding:8px;border-radius:8px}
+#stones{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.stoneTile{border:thin solid #d8ba7788;border-radius:8px;overflow:hidden}
+.marked{outline:medium solid var(--aqua)}
+.tileArt{display:grid;align-items:end;text-align:center;height:clamp(88px,16vh,168px);background:linear-gradient(transparent 40%,#030d14),url(assets/cards.png) var(--pos) center/300% auto}
+.tileArt.sea{background-image:linear-gradient(transparent 40%,#030d14),url(assets/other.png)}
+.tileArt b{padding:8px;text-shadow:0 0 8px black}
+.stoneTile>div:last-child{display:flex;align-items:center;justify-content:space-between;background:#061419}
+#forge .stoneTile button:not(.primary){font-size:24px;padding:0;width:40%;border:none}
+#analysis strong{display:block;font:32px Georgia;color:var(--aqua)}
+#analysis>div,#synergy,#forgeHint,#sample{color:#bbd6d4;white-space:pre-line;margin:16px 0 0;word-break:keep-all}
+#analysis>div{margin-bottom:16px}
+#forgeMsg{text-align:center;color:#ffd398;margin-bottom:16px}
+.deckBar{background:#07191daa;padding:8px 16px;margin-top:16px;border-block:thin solid #ba9d6255;flex-wrap:wrap;overflow-wrap:anywhere}
+@media(max-width:1040px){
+ .bench{grid-template-columns:1fr 1fr}.bench section:nth-child(2){grid-column:1/-1;grid-row:1}
+ #forge{padding:16px}.tileArt{height:96px}
+}
+@media(max-width:768px){
+ .landing{grid-template-columns:1fr;gap:24px;padding:64px 16px 24px}
+ .crest svg{width:40px;height:40px}.menuList{margin-top:24px}.menuItem{min-height:56px}
+ .showcase{gap:16px}.effigy{width:min(56vw,240px)}.heroSwitch{gap:16px}
+  .landing{padding-bottom:16px;gap:16px}.effigy{width:min(48vw,200px)}
+ .hTools{right:16px;top:8px}.hTools .icon{width:40px;height:40px}
+  .bench{grid-template-columns:100%;margin:16px auto;gap:8px}
+ .bench section{padding:8px} .bench section:nth-child(2){grid-row:auto}
+ #forge input,#forge select{margin-bottom:8px}.bench #synergy{margin-top:8px}
+ #forge{padding:8px}#forge .rowBtns{flex-wrap:wrap;gap:8px}#forge .rowBtns:last-child{position:sticky;bottom:0;background:#0b191efa;padding:8px 0}
+ .deckBar{justify-content:center;text-align:center;font-size:16px}
+}

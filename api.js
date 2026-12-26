@@ -6,6 +6,7 @@ async function handle(req,bucket){
  const msg=await req.json();
  if(!msg||!(/^[a-f0-9-]{36}$/.test(msg.token)))return bad('입장 정보를 확인하세요.');
  const {token,op}=msg;
+ const face=Number.isInteger(msg.face)&&kits[msg.face]?msg.face:null;
  let code=msg.code;
  if(op==='create')code=Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>idChars[v%32]).join('');
  if(!/^[A-Z2-9]{8}$/.test(code))return bad('초대 코드를 확인하세요.');
@@ -17,19 +18,26 @@ async function handle(req,bucket){
   let dirty=false;
   if(op==='create'){
    if(r)return bad('방 만들기를 다시 시도하세요.');
-   r={users:[token],faces:[0,2],ready:[false,false],expires:now+1800000,version:0};dirty=true
+   r={users:[token],faces:[face??0,2],ready:[false,false],expires:now+1800000,version:0};dirty=true
   }
   if(!r||r.closed||r.expires<now)return bad('방이 종료됐거나 초대 코드가 만료됐습니다.');
   let i=r.users.indexOf(token);
-  if(i<0&&op==='join'&&r.users.length===1){i=1;r.users.push(token);dirty=true}
+  if(i<0&&op==='join'&&r.users.length===1){i=1;r.faces[i]=face??2;r.users.push(token);dirty=true}
   if(i<0)return bad('이미 두 사람이 입장한 방입니다.');
-  let d=r.match?Object.assign(new Duel(r.faces),r.match):null;
+  let d=r.match?Object.assign(Object.create(Duel.prototype),{builds:[]},r.match):null;
   const prev=d?.seq,cast=d?.phase==='cast';
   if(op==='leave'){r.closed=true;dirty=true}
   else if(!d){
    if(op==='choose'&&!r.ready[i]&&Number.isInteger(msg.face)&&msg.face>=0&&msg.face<=7){r.faces[i]=msg.face;dirty=true}
-   if(op==='ready'&&typeof msg.value==='boolean'){r.ready[i]=msg.value;dirty=true}
-   if(r.ready.every(Boolean)){d=new Duel(r.faces);dirty=true}
+   r.builds??=[balanced,balanced];
+   if(op==='ready'&&typeof msg.value==='boolean'&&r.ready[i]!==msg.value){
+    if(msg.value){
+     if(!validDeck(msg.deck))return bad('덱 구성이 올바르지 않습니다. 새로고침 후 다시 입장하세요.');
+     r.builds[i]=msg.deck;
+    }
+    r.ready[i]=msg.value;dirty=true
+   }
+   if(r.ready.every(Boolean)){d=new Duel(r.faces,r.builds);dirty=true}
   }else if(d.phase!=='done'){
    if(now>=r.end){d.timeout();dirty=true}
    else if(op==='action'&&d.act(i,msg))dirty=true
@@ -45,7 +53,7 @@ async function handle(req,bucket){
    if(!updated)continue
   }
   const base={code,host:i===0,faces:r.faces,ready:r.ready,count:r.users.length,version:r.version};
-  if(!d)return reply(base);
+  if(!d)return reply({...base,ownDeck:r.ready[i]?r.builds[i]:null});
   const state=d.view(i);
   return reply({...base,state,waiting:d.locked[i]!==null,ms:Math.max(0,r.end-Date.now()),fx:r.fx?.[i]})
  }

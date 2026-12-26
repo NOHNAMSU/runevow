@@ -9,6 +9,14 @@
 
 별도 설치 없이 브라우저에서 실행됩니다. 순례 기록은 플레이한 브라우저에 저장됩니다.
 
+## 덱 공방
+
+메인 화면, 순례 준비 또는 친구 대기실에서 덱 공방을 엽니다. 추천 덱 8개 중 하나를 골라 룬을 한 장씩 맞교환하세요. 합계는 18장이고 종류별로 2~5장입니다. 목표 주문을 선택하면 첫 손패 5장에 재료가 모두 들어올 확률을 확인할 수 있습니다. 개인 덱 8개까지 현재 브라우저에 저장합니다.
+
+- 순례는 출발할 때 덱을 복사합니다. 1·3·5번째 승리 후 이번 순례의 룬 한 장을 교체할 수 있습니다.
+- 대전은 양측 준비가 끝나면 서버에서 덱을 고정합니다. 새 결투마다 같은 구성으로 다시 섞습니다.
+- [마법 연출](client/spellfx.js)은 주문 83종과 전용 마법 8종의 움직임과 문양을 정의합니다. 메인 화면의 별 버튼으로 간소화 연출을 켤 수 있습니다.
+
 ## 소스와 리소스
 
 - [게임 클라이언트](client/)에 전투 규칙, 캐릭터 8종, 전용 각인 16종, 화면과 연출이 들어 있습니다.
@@ -32,6 +40,7 @@ node local-smoke.mjs
 ```sh
 node kit-test.cjs
 node solo-test.cjs
+node deck-test.cjs
 node balance.cjs 6
 ```
 
@@ -41,5 +50,7 @@ node balance.cjs 6
 npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 node solo-browser.cjs
+node build.cjs
+node deck-browser.cjs
 node export-sfx.cjs
 ```

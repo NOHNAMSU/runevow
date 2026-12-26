@@ -108,6 +108,7 @@ function displayMagic(r,t){
  ctx.globalCompositeOperation='lighter';
  for(const [src,dst,s,dmg,side] of [[a,b,r.a,r.left,-1],[b,a,r.b,r.right,1]]){
   const [x,y,rad]=src;
+  if(!quiet)spellScene(s,dmg,src,dst,t,side);
   signatureRing(s,x,y,rad,t);
   const color=s.key.includes('5')?'#ffce44':s.key.includes('4')?'#34ffee':s.key.includes('3')?'#8eff3e':s.pierce?'#bc59ff':s.hit?'#ff631f':'#43cbff';
   if(s.guard&&t<.8){
@@ -152,7 +153,8 @@ function displayMagic(r,t){
   ctx.globalCompositeOperation='source-over';
   if(t<.51){
    label(s.signature||s.name,x,y+rad*.6,'#fff3ce');
-   if(s.passive)label(s.passive,x,y-rad*.5,'#89f4df',1)
+   if(s.passive)label(s.passive,x,y-rad*.5,'#89f4df',1);
+   if(s.signature)label(s.name,x,y+rad+u*1.3,'#fff5c3',1)
   }
   else{
    label(dmg.amount?'−'+dmg.amount:'방어',x,y-u*(t-.5)*4,dmg.amount?'#ffae85':'#a1e7ff',2);
@@ -162,12 +164,18 @@ function displayMagic(r,t){
  }
  ctx.globalCompositeOperation='source-over'
 }
+let pulse;
+function runePulse(i,rune){
+ const card=$('hand').children[i];
+ if(!card)return;
+ pulse={start:performance.now(),rune,src:center(card)}
+}
 const sparks=Array.from({length:60},()=>[Math.random(),Math.random(),Math.random()]);
 function frame(now){
  requestAnimationFrame(frame);
  if(!anim&&now-last<(quiet?500:32))return;
  last=now;ctx.clearRect(0,0,w,h);
- if(!quiet&&!$('modal').open){
+ if(!quiet&&$('home').hidden&&!$('modal').open){
   ctx.globalCompositeOperation='lighter';
   for(const [x,y,z] of sparks){
    const f=(y+now*(.000035+.00004*z))%1;
@@ -175,8 +183,21 @@ function frame(now){
   }
   ctx.globalCompositeOperation='source-over'
  }
+ if(!anim&&pulse&&!quiet){
+  const t=(now-pulse.start)/420;
+  if(t>=1)pulse=null;
+  else{
+   const [x,y,r]=pulse.src;
+   const color=pigment[pulse.rune];
+   const shape=scores[pulse.rune].split(' ')[1];
+   for(let j=-1;j<=1;j++){
+    const X=x+j*r*t,Y=y-r*(.5+t*1.6)+r*Math.abs(j)*.4;
+    paintSymbol(shape,X,Y,r*(.4-.22*Math.abs(j)),color,j*t,1-t,-1)
+   }
+  }
+ }
  if(!anim)return;
- const t=(now-anim.start)/(quiet?580:1550);
+ const t=(now-anim.start)/(quiet?160:1350);
  if(t>=.5&&!anim.impact){anim.impact=true;sound('blast')}
  if(t<1)displayMagic(anim.r,t);
  else{const done=anim.done;anim=null;done()}

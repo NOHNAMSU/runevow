@@ -132,7 +132,7 @@ function render(){
  $('undo').innerHTML=icon('undo')+'되돌리기';
  $('undo').disabled=ids.length<=Number(locked);
  if(g.online)duelHud();
- else if(g.phase!=='battle')show(g.phase);
+ else if(g.phase!=='battle'&&$('home').hidden)show(g.phase);
  else if(kits[g.hero]){
   const k=kits[g.hero],status=!g.available?'사용 완료':!locked?'공개 후 사용':g.special?'적용 중 · 취소':'추가';
   const warning=eye(g)?(s?.reflect?'마안 반사':'마안 12 · 돌 → 죽음'):fog(g)?'안개 '+fog(g):'';
@@ -157,13 +157,16 @@ function pilgrimPanel(){
  const k=kits[candidate];
  return '<div class="lounge pilgrim"><div class="lobbyHead"><h1>순례자 선택</h1>'+btn('online','친구 대전','online')+'</div>'+
   '<div id="heroes">'+heroes.map((name,i)=>'<button data-click="pickhero:'+i+'" aria-pressed="'+(i===candidate)+'">'+portrait(i)+'<span>'+name+'</span></button>').join('')+'</div>'+
-  '<div class="duo" aria-live="polite"><article class="player"><div class="seat">'+portrait(candidate)+'<b>나의 순례자</b><strong>'+k.name+' · '+k.role+'</strong><span>체력 '+g.me.hp+' / 30</span></div>'+kitText(candidate)+'</article>'+
+  '<div class="duo" aria-live="polite"><article class="player"><div class="seat">'+portrait(candidate)+'<b>나의 순례자</b><strong>'+k.name+' · '+k.role+'</strong><span>체력 '+(editing?30:g.me.hp)+' / 30</span></div>'+kitText(candidate)+'</article>'+
   '<article class="player preview"><h2>전용 각인</h2><div>첫 승리 후 보상에서 선택</div>'+privateIds(candidate).map(i=>'<section><b>'+icon(sigils[i][2])+sigils[i][0]+'</b>'+sigils[i][1]+'</section>').join('')+'</article></div>'+
-  '<p class="desc">첫 룬을 공개한 뒤 전용 마법을 더하세요. 능력은 결투마다 충전되고 각인은 순례가 끝날 때까지 유지됩니다.</p>'+
-  stack(btn('depart',g.stage||g.turn>1||g.plan.length?'순례 이어하기':'순례 시작','primary'))+'</div>'
+  deckBar(candidate)+
+  stack(btn('home','메인 화면')+btn('depart','순례 시작','primary'))+'</div>'
 }
 function show(name){
  view=name;
+ if(name==='tradeStep'){
+  modal.innerHTML=tradePanel();if(!modal.open)modal.showModal();return
+ }
  if(name==='pilgrim'){
   modal.innerHTML=pilgrimPanel();
   if(!modal.open)modal.showModal();
@@ -172,7 +175,7 @@ function show(name){
  let title='',intro='',body='';
  const ended=g.phase!=='battle';
  const hp='체력 '+g.me.hp+' → '+g.nextHp+' / 30';
- const again=stack(btn('new','새 순례 시작','primary')+btn('log','전투 기록')+btn('online','친구 대전'));
+ const again=stack(btn('home','메인 화면')+btn('exportDeck','순례 덱 복사')+btn('new','새 순례 시작','primary')+btn('log','전투 기록')+btn('online','친구 대전'));
  switch(name){
  case 'duelInfo':
  title='친구 대전';intro='먼저 2승을 거두면 승리합니다. 무승부는 각인 없이 다시 겨룹니다.';
@@ -187,11 +190,11 @@ function show(name){
  body=zones.map((z,i)=>row((i+1)+'장　'+z,(g.history[i]!=null?'승리 · '+ally(g.history[i]):i===g.stage?'현재 전투':'미답지'))).join('')+stack(btn('relics','보유 각인'));
  break;
  case 'book':
- title='주문 도감';intro='총 83종　·　현재 시전 가능한 조합에 ✦ 표시';
+ title='주문 도감';intro=$('home').hidden?'총 83종　·　현재 시전 가능한 조합에 ✦ 표시':'총 83종 · 룬을 조합해 주문을 완성하세요';
  body=Object.keys(spells).sort((a,b)=>a.length-b.length||a.localeCompare(b)).map(k=>{
   const [name,hit,guard,pierce,heal,fall]=spells[k];
   const hand=[...g.me.hand];
-  const ok=k.length<=g.me.focus+1&&(!g.plan.length||k.includes(g.me.hand[g.picks[0]]))&&[...k].every(x=>{const i=hand.indexOf(+x);if(i<0)return false;hand.splice(i,1);return true});
+  const ok=$('home').hidden&&k.length<=g.me.focus+1&&(!g.plan.length||k.includes(g.me.hand[g.picks[0]]))&&[...k].every(x=>{const i=hand.indexOf(+x);if(i<0)return false;hand.splice(i,1);return true});
   return {ok,html:row((ok?'✦ ':'')+name,'<span>'+names(k)+'</span>　'+desc({hit,guard,pierce,heal,fall}))}
  }).sort((a,b)=>b.ok-a.ok).map(a=>a.html).join('');break;
  case 'enemy':
@@ -212,7 +215,7 @@ function show(name){
  body=g.log.map(r=>'<p><b>'+r.turn+'턴　'+played(r.a)+' vs '+played(r.b)+'</b>　안개 '+r.fog+'</p>'+row('나',report(r.left))+row('상대',report(r.right))).join('')||'<p class="desc">시전한 주문과 피해가 여기에 기록됩니다.</p>';break}
  case 'settings':
  title='설정';intro=saveOk?'현재 브라우저에 자동 저장 중':'저장 공간에 접근할 수 없습니다. 창을 닫으면 진행이 사라집니다.';
- body=row('효과음',btn('sound',muted?'꺼짐':'켜짐'))+row('간소화 연출',btn('motion',quiet?'켜짐':'꺼짐'))+stack(btn(g.online?'duelInfo':'help','게임 방법')+(g.online?btn('quit','대전 나가기'):btn('reset','순례 포기')));break;
+ body=row('효과음',btn('sound',muted?'꺼짐':'켜짐'))+row('간소화 연출',btn('motion',quiet?'켜짐':'꺼짐'))+stack(btn(g.online?'duelInfo':'help','게임 방법')+(g.online?btn('quit','대전 나가기'):btn('home','메인 화면')+btn('reset','순례 포기')));break;
  case 'reset':
  title='이번 순례를 포기할까요?';intro='모든 각인과 진행 상황이 초기화됩니다. 최고 기록은 유지됩니다.';
  body=stack(btn('close','계속하기')+btn('new','포기하고 재시작'));break;
@@ -245,6 +248,7 @@ function show(name){
  modal.scrollTop=0;
 }
 function hide(){
+ if(!$('home').hidden&&!room){editing=false;view='';modal.close();return}
  if(view==='pending'||view==='lobby'){leaveRoom();return}
  if(g.online&&['done','reward'].includes(g.step)){duelDialog();return}
  if(g.phase!=='battle'){show(g.phase);return}
@@ -254,6 +258,8 @@ modal.addEventListener('cancel',e=>{e.preventDefault();hide()});
 function command(cmd){
  if(anim)return;
  const [key,value]=cmd.split(':'),i=Number(value);
+ if(forge.open){forgeAction(key,value);return}
+ if(handleMenu(key))return;
  if(key==='card'&&g.me.hand[i]!=null)sound(['ember','rock','soul','leaf','tide','sun'][g.me.hand[i]]);
  if(key==='take'||key==='exchange')sound('seal');
  if(key==='host'||key==='go'||key==='online')sound('lock');
@@ -265,11 +271,16 @@ function command(cmd){
  }
  sound('tap');
  switch(key){
- case 'new':candidate=g.hero??0;g=newGame();choosePilgrim();break;
+ case 'new':homeScreen();prepare();return;
  case 'pickhero':
-  if(!kits[i]||g.phase!=='pilgrim')return;
+  if(!kits[i]||!editing&&g.phase!=='pilgrim')return;
   candidate=i;show('pilgrim');modal.querySelector('[aria-pressed="true"]').focus({preventScroll:true});return;
- case 'depart':startPilgrim();break;
+ case 'depart':
+  if(editing&&kits[g.hero]&&!['lost','won','pilgrim'].includes(g.phase)&&!confirm('저장된 순례를 포기하고 새로 출발할까요?'))return;
+  persistLibrary({...library,hero:candidate});
+  if(editing||!g.stage&&g.turn===1&&!g.plan.length)g=newGame(candidate,[...chosen(candidate).counts]);
+  else startPilgrim();
+  editing=false;hideHome();break;
  case 'invoke':
   if(!g.plan.length||!g.available||g.phase!=='battle')return;
   g.special=!g.special;sound('seal');break;
@@ -278,7 +289,7 @@ function command(cmd){
   if(next!=null&&g.options.includes(i))g.options[g.options.indexOf(i)]=next;
   break
  }
- case 'card':selectCard(g,i);break;
+ case 'card':selectCard(g,i);if(g.picks.includes(i)&&!quiet)runePulse(i,g.me.hand[i]);break;
  case 'undo':if(g.picks.length>Number(!!g.plan.length))g.picks.pop();else g.swap=false;break;
  case 'swap':g.swap=!g.swap;g.picks=[];break;
  case 'go':{
@@ -288,9 +299,22 @@ function command(cmd){
   $('summary').innerHTML='<strong>'+r.a.name+'</strong><span>상대 · '+r.b.name+'</span>';
    $('cast').disabled=true;
    $('notice').innerHTML=r.a.reflect?'<strong class="tag">마안 반사 · 상대에게 피해 12</strong>':'';
-  animateCast(r,()=>{settle(g,r);render();if(g.phase!=='battle')sound('win')});return
+  animateCast(r,()=>{settle(g,r);if(['rest','boss'].includes(g.phase)){g.afterTrade=g.phase;g.phase='tradeStep'}render();if(g.phase!=='battle')sound('win')});return
  }
- case 'take':take(g,i);break;
+ case 'take':
+  take(g,i);
+  if(g.stage===0&&g.phase==='route'){g.afterTrade=g.phase;g.phase='tradeStep'}
+  break;
+ case 'trade':
+ case 'skipTrade':
+  if(g.phase!=='tradeStep')return;
+  if(key==='trade'){
+   const a=+$('trade0').value,b=+$('trade1').value;
+   const next=[...(g.build||balanced)];next[a]--;next[b]++;
+   if(!validDeck(next)||a===b){modal.querySelector('.desc').textContent='서로 다른 두 룬을 선택하세요.';return}
+   g.build=next;
+  }
+  g.phase=g.afterTrade;delete g.afterTrade;break;
  case 'roll':redraw(g,i);break;
  case 'path':advance(g,i);break;
  case 'heal':g.nextHp=Math.min(30,g.nextHp+12);g.phase='route';break;
@@ -309,11 +333,11 @@ document.addEventListener('click',e=>{
  if(b&&!b.disabled)command(b.dataset.click);
 });
 document.addEventListener('keydown',e=>{
- if(modal.open||anim||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
+ if(!$('home').hidden||forge.open||modal.open||anim||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
  const cmd=({'Enter':'go','Escape':'undo','b':'book','l':'log'})[e.key]||(/^[1-5]$/.test(e.key)?'card:'+(+e.key-1):null);
  if(cmd){e.preventDefault();command(cmd)}
 });
-render();
+if(sessionStorage.playing==='yes'&&kits[g.hero]&&!location.hash.startsWith('#join='))render();else homeScreen();
 if(!saveOk)toast('자동 저장을 사용할 수 없습니다.');
 addEventListener('hashchange',openInvitation);
 if(location.hash.startsWith('#join='))openInvitation();else if(sessionStorage.duelRoom)connectRoom(...JSON.parse(sessionStorage.duelRoom));

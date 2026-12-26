@@ -84,23 +84,29 @@ function draw(p){
  if(!p.deck.length){p.deck=p.used;p.used=[]}
  return p.deck.splice(Math.floor(Math.random()*p.deck.length),1)[0];
 }
-function fighter(id,hp,first){
+const balanced=[3,3,3,3,3,3];
+function validDeck(d){
+ return Array.isArray(d)&&d.length===6&&d.every(n=>Number.isInteger(n)&&n>=2&&n<=5)&&d.reduce((a,b)=>a+b,0)===18;
+}
+function fighter(id,hp,first,counts){
+
  const p={id,hp:hp??enemies[id][1],focus:2,fall:0,hand:[],deck:[0,1,2,3,5,4,0,1,2,3,4,5,0,1,2,3,4,5],used:[]};
- if(first)p.hand=p.deck.splice(0,5);
+ if(validDeck(counts))p.deck=counts.flatMap((n,i)=>Array(n).fill(i));
+ else if(first)p.hand=p.deck.splice(0,5);
  while(p.hand.length<5)p.hand.push(draw(p));
  return p;
 }
 function begin(g,id,hp){
  if(kits[g.hero])resetPowers(g);
  const pref=g.counts?g.counts.indexOf(Math.max(...g.counts)):0;
- Object.assign(g,{me:fighter(0,hp,g.stage===0),foe:fighter(id),pref:id===6?pref:enemies[id][2],
+ Object.assign(g,{me:fighter(0,hp,g.stage===0,g.build),foe:fighter(id),pref:id===6?pref:enemies[id][2],
   entry:hp,turn:1,phase:'battle',picks:[],plan:[],counts:runes.map(()=>0),spent:[],log:[],swap:false});
  return g;
 }
 function resetPowers(g){
  Object.assign(g,{charges:kits[g.hero].limit,available:true,special:false})
 }
-function newGame(hero){return begin({hero,stage:0,relics:[],reroll:0,wins:0,history:[]},1,30)}
+function newGame(hero,build){return begin({hero,build,stage:0,relics:[],reroll:0,wins:0,history:[]},1,30)}
 const fog=g=>Math.max(0,g.turn-6)*2;
 const eye=g=>g.foe.id===7&&g.turn%3===0;
 const active=(g,i)=>g.relics.includes(i)&&!g.spent.includes(i);

@@ -5,6 +5,7 @@ const roomId=code=>'runevow-v1-'+code;
 const invitation=code=>'https://runevow.newghat32.chatgpt.site/#join='+code;
 function openInvitation(){
  if(room||!location.hash.startsWith('#join='))return;
+ closeForge();
  const code=location.hash.slice(6).toUpperCase();
  history.replaceState(null,'',location.pathname+location.search);
  lobby();
@@ -20,7 +21,7 @@ function lobby(message=''){
   '<p class="error" role="alert">'+message+'</p>'+
   stack(btn('host','방 만들기','primary'))+
   '<form id="join"><label for="code">초대 코드</label><input id="code" maxlength="12" spellcheck="false" autocomplete="off" placeholder="8자리 코드" required><button class="secondary">입장</button></form>'+
-  '<p class="desc">방을 만들고 초대 링크를 친구에게 보내세요.<br>첫 룬 8초 · 시전 16초 · 각인 24초<br>연결이 끊기거나 창을 닫으면 대전이 종료됩니다.</p>'+
+  '<p class="desc">방을 만들고 초대 링크를 친구에게 보내세요.<br>첫 룬 8초 · 시전 16초 · 각인 24초<br>같은 탭에서 새로고침하면 재접속합니다.</p>'+
   '<small>두 사람이 캐릭터를 고르고 준비하면 시작합니다. 방은 30분 동안 활동이 없으면 만료됩니다.</small>';
  if(!modal.open)modal.showModal();
  $('join').onsubmit=e=>{
@@ -50,14 +51,15 @@ function leaveRoom(error=''){
   if(r.code&&!error)request(r,{op:'leave'}).catch(()=>{});
   sessionStorage.removeItem('duelRoom');anim=null;g=r.solo;
  }
- view='';modal.close();render();if(error)lobby(error)
+ view='';modal.close();closeForge();if(r?.fromHome||!r&&!$('home').hidden)homeScreen();else render();if(error)lobby(error)
 }
 function connectRoom(invite,resume){
  if(room)return;
- const r=room={solo:g,token:resume||crypto.randomUUID(),code:invite,version:0,session:0};
+ const r=room={fromHome:!$('home').hidden,solo:g,token:resume||crypto.randomUUID(),code:invite,version:0,session:0};
+ if(!modal.open)modal.showModal();
  pending(invite?'방에 입장하는 중':'방을 만드는 중');
  r.clock=setInterval(tick,200);
- sync({op:invite?'join':'create'})
+ sync({op:invite?'join':'create',face:editing?candidate:library.hero})
 }
 async function request(r,body){
  const res=await fetch('/room',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',
@@ -105,6 +107,7 @@ function submit(kind,data){
  if(g.step==='reward')duelDialog();else render()
 }
 function waitingRoom(p){
+ room.packet=p;
  view='pending';
  const me=p.host?0:1,ready=p.ready[me];
  const seats=[me,1-me].map(i=>{
@@ -120,7 +123,7 @@ function waitingRoom(p){
  '<input id="invite" readonly aria-label="초대 링크" value="'+invitation(p.code)+'">'+
  '<div id="heroes">'+heroes.map((name,i)=>'<button data-click="face:'+i+'" aria-pressed="'+(p.faces[me]===i)+'" '+(ready?'disabled':'')+'>'+portrait(i)+'<span>'+name+'</span></button>').join('')+'</div>'+
  '<div class="duo" aria-live="polite">'+seats+'</div>'+
- '<p class="desc">패시브는 자동 발동합니다. 첫 룬 공개 후 전용 마법을 추가하세요. 매 결투마다 횟수가 초기화됩니다.</p>'+
+ deckBar(p.faces[me],ready,p.ownDeck)+
  stack(btn('leave','나가기')+btn(ready?'unready':'ready',ready?'준비 취소':'준비 완료','primary'))+'</div>';
  $('invite').onclick=()=> $('invite').select();
  if(!modal.open)modal.showModal();
@@ -132,7 +135,7 @@ function receive(packet){
  if(g.online&&state.seq<g.seq)return;
  r.waiting=packet.waiting;r.end=Date.now()+packet.ms;
  if(anim){anim=null}
- modal.close();view='';
+ closeForge();hideHome();modal.close();view='';
  function apply(){
   if(room!==r)return;
   const tied=state.round>g.round&&state.result==='무승부';
@@ -192,7 +195,9 @@ function onlineAction(key,i){
   modal.querySelector('[data-click="ready"]').disabled=true;
   sync({op:'choose',face:i});return true
  }
- if(key==='ready'||key==='unready'){sync({op:'ready',value:key==='ready'});return true}
+ if(key==='ready'||key==='unready'){
+  modal.querySelectorAll('[data-click="forge"],#heroes button,[data-click="ready"],[data-click="unready"]').forEach(b=>b.disabled=true);
+  sync({op:'ready',value:key==='ready',deck:chosen(room.packet.faces[room.host?0:1]).counts});return true}
  if(key==='host'){connectRoom();return true}
  if(key==='leave'){leaveRoom();return true}
  if(key==='copy'){

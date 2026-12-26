@@ -1,7 +1,8 @@
 'use strict';
 // The server resolves both players' actions and exposes a separate view per seat.
 class Duel {
- constructor(faces=[0,2]){
+ constructor(faces=[0,2],builds=[]){
+  this.builds=builds.map(d=>d.slice());
   this.faces=faces.slice();
   this.score=[0,0];this.relics=[[],[]];this.round=0;this.seq=0;
   this.start();
@@ -10,7 +11,7 @@ class Duel {
   this.charges=this.faces.map(id=>kits[id].limit);
   this.available=[true,true];
   this.round++;
-  this.fighters=[fighter(0),fighter(0)];
+  this.fighters=this.faces.map((_,i)=>fighter(0,30,false,this.builds[i]));
   this.spent=[[],[]];this.turn=1;this.log=[[],[]];this.first=[null,null];
   this.step('open');
  }
