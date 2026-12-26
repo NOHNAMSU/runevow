@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>룬바우 · RUNEVOW</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+ <div id="land"></div>
+ <header>
+  <button id="brand" data-click="help" aria-label="룬바우 게임 방법"><span id="logo"></span><span>룬바우<small>RUNEVOW</small></span></button>
+  <button id="route" data-click="map"></button>
+  <nav id="tools"></nav>
+ </header>
+ <section id="arena">
+  <div id="dial"></div>
+  <div id="left" class="unit"></div>
+  <div id="right" class="unit"></div>
+  <div id="ritual">
+   <div id="turn"></div>
+   <div id="slots"></div>
+   <div id="summary" aria-live="polite"></div>
+  </div>
+ </section>
+ <div id="notice"></div>
+ <div id="bottom">
+  <button id="pile" data-click="deck"></button>
+  <div id="hand"></div>
+  <div id="actions">
+   <button id="cast" data-click="go"></button>
+   <button id="undo" data-click="undo"></button>
+  </div>
+ </div>
+ <footer><button data-click="help" id="help"></button><button id="log" data-click="log"></button></footer>
+ <canvas id="vfx"></canvas>
+ <div id="toast" role="status"></div>
+</main>
+<dialog id="modal"></dialog>
+<script src="peerjs.min.js"></script>
+<script src="kits.js"></script>
+<script src="engine.js"></script>
+<script src="duel.js"></script>
+<script src="effects.js"></script>
+<script src="online.js"></script>
+<script src="game.js"></script>
+</body></html>

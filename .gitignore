@@ -1,0 +1,6 @@
+dist/
+.openai/
+.env*
+node_modules/
+pilgrimage.jpg
+reward-new.jpg
