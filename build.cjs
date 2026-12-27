@@ -15,3 +15,9 @@ if (fs.existsSync('.openai/hosting.json')) {
 }
 fs.writeFileSync('dist/server/index.js',[core('kits'),core('rules'),core('duel'),
  'const rules=createRules(createKits()); const {kits,balanced,validDeck}=rules; const Duel=createDuelClass(rules);','const page='+JSON.stringify(page)+';',fs.readFileSync('api.js','utf8')].join('\n'));
+const arenaRead = file => fs.readFileSync('arena/' + file, 'utf8');
+const arena = arenaRead('index.html')
+  .replace('<link rel="stylesheet" href="arena.css">', () => '<style>' + arenaRead('arena.css') + '</style>')
+  .replace(/<script src="([\w./-]+)"><\/script>/g, (_, file) =>
+    '<script>' + arenaRead(file).replace(/<\/script/gi, '<\\/script') + '</script>');
+fs.writeFileSync('dist/Runevow-3D.html', '<!--\n' + arenaRead('vendor/THREE-LICENSE.txt') + '-->\n' + arena);

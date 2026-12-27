@@ -90,3 +90,13 @@ node deck-browser.cjs
 node research-browser.cjs
 node export-sfx.cjs
 ```
+## 서약의 여울 · 3D 조준 및 회피 프로토타입
+
+PC에서 [arena/index.html](arena/index.html)을 저장소 폴더 안에서 Chrome 또는 Edge로 열어 플레이하세요. WebGL이 필요합니다. 별도 서버 없이 동작하며 기존 웹판과 분리된 연습장입니다. 단일 파일은 `node build.cjs`로 생성되는 `dist/Runevow-3D.html`입니다.
+
+- 3으로 여울매듭을 고른 뒤 상대에서 1m 이상 떨어진 지점을 클릭해 설치합니다. 덫은 생략해도 됩니다.
+- 1로 물레창, 2로 잔물결을 선택합니다. 한 번 클릭해 시전을 시작하고 예고 후 마우스로 좌우를 겨눠 다시 클릭합니다. 3초 뒤 자동 발사됩니다.
+- AI가 공격할 때 A/D 또는 좌우 화살표로 피합니다. Esc로 선택을 취소하거나 일시 정지합니다.
+- 시작 체력은 24입니다. 조준을 반복 연습하도록 매 공격 턴에 룬 4개와 고정 카드 3장을 지급합니다. 덱 편집, 드로우, 온라인 대전은 이 실험에 포함되지 않습니다.
+
+브라우저 테스트는 Playwright 설치 후 `node arena-browser.cjs`로 실행합니다. 로컬 Chrome을 사용하려면 BROWSER_CHANNEL을 chrome으로 지정하세요. Three.js 0.160.1은 [MIT 라이선스](arena/vendor/THREE-LICENSE.txt)로 포함됩니다.
