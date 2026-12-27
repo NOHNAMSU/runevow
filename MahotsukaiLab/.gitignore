@@ -1,0 +1,9 @@
+/Saved/
+/Intermediate/
+/DerivedDataCache/
+/Binaries/
+__pycache__/
+*.pyc
+/Content/Developers/
+/Content/Collections/
+/Config/DefaultInput.ini
