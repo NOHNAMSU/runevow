@@ -87,6 +87,7 @@ const assert=require('node:assert/strict');
   await hit(p,'invoke');await hit(p,'go')
  }
  await a.waitForFunction(()=>g.turn===2);
+ assert(await a.evaluate(()=>grade(g.log[0].a.key)>=1));
  await b.reload();await b.waitForFunction(()=>g.online&&g.turn===2);
  for(const p of [a,b]){await hit(p,'card:0');await hit(p,'go')}
  await a.waitForFunction(()=>g.step==='cast');

@@ -1,6 +1,10 @@
 'use strict';
+function createDuelClass({kits,pick,position,legalOrder,resolvePair,applyHit,fighter,fog,active,magic,selectCard}){
 // The server resolves both players' actions and exposes a separate view per seat.
 class Duel {
+ static restore(snapshot){
+  return Object.assign(Object.create(Duel.prototype),{builds:[]},snapshot)
+ }
  constructor(faces=[0,2],builds=[]){
   this.builds=builds.map(d=>d.slice());
   this.faces=faces.slice();
@@ -105,3 +109,7 @@ class Duel {
   this.options=[pool.slice(),pool.slice()];this.step('reward')
  }
 }
+
+return Duel;
+}
+if(typeof module!=='undefined')module.exports=createDuelClass;

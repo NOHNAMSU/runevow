@@ -23,7 +23,7 @@ const assert=require('node:assert/strict');
  await click('card:0');await click('go');await click('invoke');await click('card:1');await click('card:2');
  await p.reload();assert(await p.evaluate(()=>g.hero===1&&g.special&&g.plan.length>0));
  await click('go');await p.waitForFunction(()=>!anim);
- assert(await p.evaluate(()=>g.charges===1&&!g.available));
+ assert(await p.evaluate(()=>g.charges===1&&!g.available&&grade('012')>=1));
  for(let n=0;n<8&&await p.evaluate(()=>g.phase==='battle');n++){
   await p.keyboard.press('1');await p.keyboard.press('Enter');await p.keyboard.press('2');await p.keyboard.press('Enter');await p.waitForFunction(()=>!anim)
  }

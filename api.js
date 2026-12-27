@@ -24,7 +24,7 @@ async function handle(req,bucket){
   let i=r.users.indexOf(token);
   if(i<0&&op==='join'&&r.users.length===1){i=1;r.faces[i]=face??2;r.users.push(token);dirty=true}
   if(i<0)return bad('이미 두 사람이 입장한 방입니다.');
-  let d=r.match?Object.assign(Object.create(Duel.prototype),{builds:[]},r.match):null;
+  let d=r.match?Duel.restore(r.match):null;
   const prev=d?.seq,cast=d?.phase==='cast';
   if(op==='leave'){r.closed=true;dirty=true}
   else if(!d){

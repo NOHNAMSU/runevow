@@ -1,8 +1,5 @@
-'use strict';
-const fs=require('node:fs');
 const assert=require('node:assert/strict');
-const code=['kits','engine','duel'].map(name=>fs.readFileSync('client/'+name+'.js','utf8')).join('\n');
-const {newGame,advance,Duel,validDeck}=new Function(code+'\nreturn {newGame,advance,Duel,validDeck}')();
+const {Duel,validDeck,newGame,advance}=require('./engine')();
 function counts(p){
  const all=[...p.hand,...p.deck,...p.used];
  assert.equal(all.length,18);

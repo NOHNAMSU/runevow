@@ -1,10 +1,9 @@
 // Run: node balance.cjs 200 42  (matches per pair, seed)
-const fs=require('node:fs');
-const src=['kits','engine','duel'].map(k=>fs.readFileSync('client/'+k+'.js','utf8')).join('\n');
 const test=()=>{
  const n=Number(process.argv[2]||100);
  let seed=Number(process.argv[3]||42);
- Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const {Duel,kits,pick,magic}=require('./engine')(random);
  const masks=Array.from({length:31},(_,i)=>[0,1,2,3,4].filter(j=>(i+1)&1<<j)).filter(a=>a.length<=3);
  const stats=kits.map(()=>({wins:0,total:0,rounds:0,procs:0,ult:0,models:[0,0,0]}));
  const table=kits.map(()=>Array(8).fill(null));
@@ -20,7 +19,7 @@ const test=()=>{
    const ids=g.plan.length?[g.picks[0],...cards.filter(x=>x!==g.picks[0])]:cards;
    const s=magic(g,p,ids);
    const base=s.hit*.79+s.pierce+s.fall*delay+block*Math.min(s.guard,incoming)+Math.min(s.heal,33-p.hp)*.94;
-   const v=base-ids.length*.85+Math.random()*2+(s.hit+s.pierce>=g.foe.hp+2?2:0);
+   const v=base-ids.length*.85+random()*2+(s.hit+s.pierce>=g.foe.hp+2?2:0);
    if(v>score){score=v;best=ids}
   }
   if(!g.plan.length)return {data:[best[0]]};
@@ -64,4 +63,4 @@ const test=()=>{
  console.log({n,rounds,ties});
  stats.forEach((s,i)=>console.log(kits[i].name,(100*s.wins/s.total).toFixed(2), (s.procs/s.rounds).toFixed(2),(s.ult/s.rounds).toFixed(2),s.models.join('/'),table[i].map(v=>v===null?'--':(v*100/n).toFixed(1)).join(' ')))
 };
-new Function('require',src+'\n('+test.toString()+')()')(require);
+test();

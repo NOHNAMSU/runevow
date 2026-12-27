@@ -9,6 +9,30 @@
 
 별도 설치 없이 브라우저에서 실행됩니다. 순례 기록은 플레이한 브라우저에 저장됩니다.
 
+## 마법 연구실과 마법서
+
+- 자유 실험에서 불을 놓고 실험 시전한 다음, 돌과 죽음을 차례로 추가해 보세요. 직전 실험과 비교하고 예약 주문은 3×3 전장에서 조준을 연습할 수 있습니다.
+- 손패 연습은 공방 편집본 또는 현재 덱에서 5장을 뽑습니다. 집중을 조정해 사용 가능한 장수를 제한합니다. 순례 저장과 별개입니다.
+- 83종은 첫 시전에 발견됩니다. 실제 결투에서 검증 과제를 완료하고 서로 다른 적 3종을 상대로 성공하면 숙련됩니다. 기록은 이 브라우저에 저장되며 전투 수치에 영향을 주지 않습니다.
+- 마법서는 검색, 필터, 전체 공개를 지원합니다. 전투 중에는 B로 열고 현재 가능한 주문을 먼저 봅니다. 온라인 대전의 시간은 계속 흐릅니다.
+- 목표 주문을 공방에 고정한 뒤 덱을 고르고 저장하세요. 공방의 ‘목표 주문 실험’으로 돌아가면 편집 중인 수량과 이름을 유지합니다.
+
+## 독립 전투 엔진
+
+[engine](engine/)은 브라우저, 네트워크, 데이터베이스 없이 Node.js에서 실행됩니다. 브라우저와 현재 Worker도 동일한 규칙 모듈을 사용합니다.
+
+```js
+const { Duel } = require('./engine')();
+const match = new Duel([0, 1]);
+match.act(0, { seq: match.seq, kind: 'play', data: [0] });
+const saved = JSON.stringify(match);
+const resumed = Duel.restore(JSON.parse(saved));
+resumed.act(1, { seq: resumed.seq, kind: 'play', data: [1] });
+console.log(resumed.view(0).step); // cast
+```
+
+서버는 인증된 좌석별로 view 결과만 직렬화해 보냅니다. 복구에는 서버가 저장한 전체 스냅샷만 사용하세요. 재현 테스트는 별도 난수 공급자를 주입하며 프로세스까지 재시작하려면 난수 공급자의 진행 상태도 보관해야 합니다. 현재 서비스의 방·타이머·저장은 기존 Worker가 담당합니다.
+
 ## 조준과 이동
 
 첫 룬을 공개한 뒤, 이번 턴에 예약 피해가 떨어지는 쪽의 초상화 위에 3×3 전장이 열립니다. 룬을 추가하는 동안 조준과 이동을 바꿀 수 있습니다. 시전을 확정하면 두 선택이 함께 공개됩니다.
@@ -28,7 +52,7 @@
 
 ## 소스와 리소스
 
-- [게임 클라이언트](client/)에 전투 규칙, 캐릭터 8종, 전용 각인 16종, 화면과 연출이 들어 있습니다.
+- [게임 클라이언트](client/)는 화면, 연출, 개인 기록을 담당합니다. 전투 규칙과 캐릭터 8종, 전용 각인 16종은 [공통 엔진](engine/)에 있습니다.
 - [대전 서버](api.js)는 방 생성과 입장, 턴 처리 및 대전 상태 저장을 담당합니다.
 - [일러스트](client/assets/)는 전장, 카드, 초상화 등 4개 이미지 세트의 원본 PNG와 배포용 JPG입니다.
 - [효과음 14종](sounds/)은 [Web Audio 코드](client/effects.js)로 렌더링한 48 kHz 모노 WAV입니다. 게임은 실행 중 직접 소리를 합성합니다. 노이즈가 들어간 소리는 재생할 때마다 조금씩 달라집니다.
@@ -51,6 +75,7 @@ node kit-test.cjs
 node solo-test.cjs
 node deck-test.cjs
 node tactics-test.cjs
+node replay-test.cjs
 node balance.cjs 6
 ```
 
@@ -62,5 +87,6 @@ npx playwright install chromium
 node solo-browser.cjs
 node build.cjs
 node deck-browser.cjs
+node research-browser.cjs
 node export-sfx.cjs
 ```

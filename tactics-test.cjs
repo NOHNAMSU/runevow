@@ -1,9 +1,5 @@
-'use strict';
 const assert=require('node:assert/strict');
-const fs=require('node:fs');
-const source=['kits','engine','duel'].map(f=>fs.readFileSync('client/'+f+'.js','utf8')).join('\n');
-const {Duel,damage,footprints,newGame,outcome,settle,neighbors}=new Function(source+
- '\nreturn {Duel,damage,footprints,newGame,outcome,settle,neighbors}')();
+const {Duel,neighbors,footprints,newGame,damage,outcome,settle}=require('./engine')();
 for(const [shape,size] of Object.entries({single:1,row:3,column:3,square:4})){
  for(const [i,area] of footprints[shape].entries()){
   assert.equal(new Set(area).size,size);

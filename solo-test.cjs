@@ -1,5 +1,5 @@
-const fs=require('fs'),assert=require('node:assert/strict');
-const src=['kits','engine','duel'].map(k=>fs.readFileSync('client/'+k+'.js','utf8')).join('\n');
+const assert=require('node:assert/strict');
+const {kits,sigils,privateIds,begin,newGame,active,magic,outcome,offers,settle,advance,take}=require('./engine')();
 function test(){
  const hands=[[5],[0],[0,1],[3],[1],[2],[0,1,2],[4,4]];
  for(let id=0;id<8;id++){
@@ -24,4 +24,4 @@ function test(){
  }
  console.log('All 8 heroes and 16 solo sigils: roll, stacking, consumption and reset passed')
 }
-new Function('assert',src+'\n('+test.toString()+')()')(assert);
+test();

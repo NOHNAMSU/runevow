@@ -1,0 +1,128 @@
+#research{width:min(1152px,96vw);max-width:96vw;max-height:96dvh;padding:24px 32px 32px;font:16px/1.5 "Malgun Gothic",system-ui,sans-serif;word-break:keep-all;scrollbar-color:#9f885f #081619;background:radial-gradient(ellipse at 24% 0%,#16414388,transparent 60%),#07151c}
+#research button{min-height:48px;border-radius:8px;color:#ecdfc0;transition:background .16s,filter .16s}
+#research button:disabled{opacity:.42;cursor:not-allowed}
+#research button:hover:enabled{background-color:#224345;color:#fff8d5;filter:brightness(1.18)}
+#research button:active:enabled{transform:scale(.96)}
+#research :focus-visible{outline:solid #abffea;outline-offset:-.25em}
+#research .icon{width:48px}
+#research svg{width:24px;height:24px}
+.studyHead,.studyTabs,.labMode,.catalogTools,.catalogMode,.labCommands,.sockets,.ingredients,.metrics>div{display:flex;align-items:center;gap:8px}
+.studyHead,.catalogMode,.metrics>div{justify-content:space-between}
+.progressText{color:#8fe5d9;margin-left:auto;margin-right:16px}
+#research .studyTabs button{font:700 24px var(--serif);padding:0 16px;color:#9cb6b9}
+#research .litTab,#research .studyTabs .litTab{background:#153637;color:#ffdf97;box-shadow:inset 0 -.125em #deb574}
+.studyTrack{height:8px;background:#041017;margin:16px 0 24px;border-radius:8px;overflow:hidden}
+.studyTrack i{display:block;height:100%;background:linear-gradient(90deg,#239b8d,#a5ffe4)}
+.studyBody{display:grid;grid-template-columns:1.8fr 1fr;gap:24px}
+#labMain,#labNote{min-width:0}
+.labMode{justify-content:center;flex-wrap:wrap}
+#research .labMode button,.labCommands button,.noteBody button{padding:0 16px;border:thin solid #8b7b51;background:#09191d}
+#research select,#research input[type=search]{border:thin solid #6c857b;background:#051417;color:#fff3da;font:inherit;border-radius:8px;height:48px;padding:0 8px;margin:0}
+.labMode select{width:auto;display:inline-block}
+.crucible{position:relative;isolation:isolate;height:clamp(208px,32vh,352px);display:grid;place-items:center;overflow:hidden;margin:16px 0;border-block:thin solid #ab9763;background:linear-gradient(#05141c76,#00101744),url(assets/arena.png) center 65%/cover}
+#research .wheel svg{width:100%;height:100%;color:#fcdc8b;opacity:.72;animation:orbit 120s linear infinite}
+#research .wheel{position:absolute;width:64%;aspect-ratio:1;z-index:-1;filter:drop-shadow(0 0 8px #f4bb5a)}
+.spinless #research .wheel svg{animation:none}
+#castStatus{color:#ffe4a3;text-align:center;font-weight:bold;margin-bottom:8px}
+.targetDemo{display:flex;align-items:center;gap:16px;padding:8px 16px;background:#06131bea;border-radius:8px;text-align:center}
+.targetDemo>div:first-child{display:grid;grid-template-columns:repeat(3,48px)}
+.targetDemo button{border:thin solid #c49f6355}
+.targetDemo .targetArea{background:#865727}
+#research .targetDemo button[aria-pressed=true]{color:#13272a;background:#ffde9b}
+.targetDemo b{color:#86ffe0}
+.targetDemo [data-click=endTrial]{display:block;margin:8px auto 0;padding:0 8px}
+#labFx{position:absolute;width:100%;height:100%;pointer-events:none}
+.sockets{gap:24px;justify-content:center;width:100%}
+.sockets>*,.ingredients>button{position:relative;overflow:hidden;isolation:isolate;border:thin solid #dcba72;border-radius:8px;box-shadow:0 0 0 .25em #081316,0 0 0 .32em #c6a16a,0 8px 16px #030c0f;aspect-ratio:2/3;display:grid;place-items:center}
+.sockets>*{width:min(24%,112px);background:#061520de;color:#cfba88}
+.sockets>button:nth-child(2){translate:0 -8px}
+#research .sockets svg{width:32px;height:32px}
+.ingredients{gap:16px;justify-content:center;margin:24px 8px 16px}
+.ingredients>button{width:16%;max-width:96px}
+.runeArt{position:absolute;inset:0;display:grid;align-items:end;background:linear-gradient(transparent 44%,#030b10 98%),url(assets/cards.png) var(--pos) center/300% auto}
+.runeArt.sea{background-image:linear-gradient(transparent 44%,#030b10 98%),url(assets/other.png)}
+.runeArt b{padding-bottom:8px;text-shadow:0 0 8px black}
+.labCommands{justify-content:center;gap:16px}
+#research .gilded{background:linear-gradient(#fff0b8,#d6ab60);border:thin solid #ffe5ac;color:#24190b;font-weight:bold;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 32px;box-shadow:inset 0 0 0 .125em #866639}
+#research .gilded:hover:enabled{color:#251900}
+.labHint,.previous,.catalogMode,.noteBody p{color:#adcbca;text-align:center}
+#labNote{padding:24px;background:linear-gradient(150deg,#153034dd,#0b191d 72%);border:thin solid #a78b57;box-shadow:inset 0 0 0 .25em #071516,inset 0 0 0 .32em #90734d88;text-align:center;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.sigilMedal{width:80px;height:80px;border:thin solid #dfbf7d;border-radius:50%;display:grid;place-items:center;color:#ffe4a3;box-shadow:0 0 24px #65f9d833,inset 0 0 24px #56ae9d33}
+#research .sigilMedal svg{width:48px;height:48px}
+.noteCaption{margin:16px 0 8px;color:#84e9d6}
+#labNote h2{font-size:24px}
+.noteBody{width:100%;margin-top:16px}
+.noteBody button{margin-top:16px;width:100%}
+.formula,.oddsLine,.metrics>div{padding:8px 0}
+.metrics{border-block:thin solid #e3bf7666;margin:8px 0}
+.metrics b,.oddsLine b{color:#9af6e8}
+#research .noteBody p{font-size:16px;margin:8px 0}
+.previous{padding-top:16px;border-top:thin solid #806e4788;margin-top:16px;width:100%}
+.catalogTools input{min-width:0;flex:1}
+#research .catalogTools select{width:32%}
+.catalogMode{padding:16px 0}
+.catalogMode input{width:16px;height:16px;accent-color:#6bcdb7}
+#catalog{max-height:56dvh;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;scrollbar-color:#827252 transparent}
+#research .entry{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px;padding:16px;text-align:left;background:#11282e;border:thin solid #335256}
+.entry .sign{color:#f0cb82}
+.entry span span{display:block;color:#a5c0c1}
+.entry>span:last-child{grid-column:2;color:#9cddd4}
+#research .rank0{color:#afc2c5}
+#research .rank3{border-color:#eed28b;box-shadow:inset 0 0 16px #90734d55}
+@media(min-width:769px) and (max-height:864px){
+ #research{padding:16px 24px 24px}
+ .studyTrack{margin:8px 0 16px}
+ .crucible{height:216px;margin:8px 0 16px}
+ .ingredients>button{max-width:88px}
+ #labNote{padding:16px}
+ .sigilMedal{width:64px;height:64px}
+ .noteCaption,.noteBody,.previous{margin-top:8px}
+ .previous{padding-top:8px}
+ .noteBody button{margin-top:8px}
+ .noteBody [data-click^=trial]{min-height:32px}
+ #research .sigilMedal{height:48px;width:48px}
+ #research .sigilMedal svg{width:32px;height:32px}
+ #research .previous{margin:0}
+ .metrics>div{padding:0}
+ .metrics{padding:8px 0}
+ #research .entry{padding:8px 16px}
+}
+#research .entry[aria-pressed=true]{background:#16403e;border-color:#99ffe7}
+#forge [data-click=lab]{margin:8px 8px 0 0}
+#forge [data-click=sample]{margin-top:8px}
+.menuList:has([data-click=lab]){margin-top:24px}
+@media(max-width:960px){
+ #catalog{grid-template-columns:1fr}
+ .studyBody{grid-template-columns:1.4fr 1fr;gap:16px}
+ #research{padding:16px}
+ #labNote{padding:16px}
+ .ingredients{gap:8px}
+}
+@media(max-width:768px){
+ #research{padding:16px;width:100%}
+ .studyBody{display:block}
+ .studyHead{flex-wrap:wrap}
+ .studyHead .progressText{order:3;width:100%;text-align:center}
+ #research .studyTabs button{font-size:16px;padding:0 8px}
+ .studyTrack{margin:8px 0 16px}
+ .sockets{gap:16px}
+ .ingredients{gap:16px;flex-wrap:wrap;margin-top:16px}
+ .ingredients>button{width:26%;max-width:80px;aspect-ratio:1}
+ .ingredients>button .runeArt{background-position:center,var(--pos) center}
+ #research .targetDemo{padding:8px;gap:8px}
+ #research .noteBody [data-click^=trial]{margin:0}
+ .studyBody.lab .labHint{margin:8px 0}
+ #research .studyBody.lab .ingredients{margin-bottom:8px}
+ #research .studyBody.lab .ingredients .runeArt b{background:#071117aa}
+ #research .studyBody.lab .crucible{margin:8px 0}
+ .runeArt b{padding-bottom:0}
+ .labHint{padding-bottom:8px}
+ #research .gilded{padding:0 16px}
+ #labNote{margin-top:16px}
+ #catalog{max-height:40dvh}
+ .labCommands{gap:8px}
+ .sigilMedal{width:64px;height:64px}
+ .studyTabs{gap:0}
+ .crucible{height:168px}
+ #research .wheel{width:88%}
+}

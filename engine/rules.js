@@ -1,4 +1,5 @@
 'use strict';
+function createRules({kits,empower},random=Math.random){
 const spells={
   '0':['화염구',5], '1':['돌벽',0,7], '2':['사신의 손',0,0,3],
   '00':['화염창',8], '01':['용암 갑옷',4,5], '02':['혼불',3,0,3],
@@ -79,10 +80,10 @@ const enemies=[
 ];
 const zones=['잿빛 해안','안개의 갈림길','돌무덤','검은 숲','잊힌 왕좌','발로르의 심연'];
 const recipe=(p,ids)=>ids.map(i=>p.hand[i]).sort().join('');
-const pick=a=>a[Math.floor(Math.random()*a.length)];
+const pick=a=>a[Math.floor(random()*a.length)];
 function draw(p){
  if(!p.deck.length){p.deck=p.used;p.used=[]}
- return p.deck.splice(Math.floor(Math.random()*p.deck.length),1)[0];
+ return p.deck.splice(Math.floor(random()*p.deck.length),1)[0];
 }
 const balanced=[3,3,3,3,3,3];
 function validDeck(d){
@@ -116,7 +117,7 @@ function legalOrder(p,foe,order,count){
 function runeLimit(g){return g.me.focus+1-Number(g.tactic?.move!=null)}
 function predictOrder(p,foe,count){
  const result={};
- if(p.fall>0&&count<=p.focus&&Math.random()<.56)result.move=pick(neighbors[position(p)]);
+ if(p.fall>0&&count<=p.focus&&random()<.56)result.move=pick(neighbors[position(p)]);
  if(foe.fall){
   // Evaluate coverage of plausible moves without inspecting the player's choice.
   const pos=position(foe),near=neighbors[pos];
@@ -124,7 +125,7 @@ function predictOrder(p,foe,count){
   const scored=areas.map(area=>Number(area.includes(pos))*.48+
    .52*near.filter(n=>area.includes(n)).length/near.length);
   const best=Math.max(...scored);
-  result.aim=Math.random()<.2?pick(near):pick(cells.filter(i=>scored[i]===best))
+  result.aim=random()<.2?pick(near):pick(cells.filter(i=>scored[i]===best))
  }
  return result
 }
@@ -202,7 +203,7 @@ function planTurn(g){
   const s=magic(g,p,ids);
   const pressure=s.hit+s.pierce*1.15+s.fall*.56+Math.min(s.heal,enemies[p.id][1]-p.hp);
   const defense=Math.min(s.guard,Math.max(0,p.fall+4-(p.shield||0)))*.94;
-  const value=pressure+defense+ids.filter(i=>p.hand[i]===g.pref).length*1.55+Math.random()*(g.stage===0?10:6)-ids.length*1.15;
+  const value=pressure+defense+ids.filter(i=>p.hand[i]===g.pref).length*1.55+random()*(g.stage===0?10:6)-ids.length*1.15;
   if(value>best){best=value;g.plan=ids}
  }
  // Reveal one of the chosen cards, independent of draw order.
@@ -216,11 +217,15 @@ function spend(p,ids,s){
  for(const id of [...ids].sort((a,b)=>b-a))p.used.push(...p.hand.splice(id,1));
  while(p.hand.length<5)p.hand.push(draw(p));
 }
-function damage(g,p,own,other,extra,move,aim){
- const pos=move??position(p),target=aim??position(p);
+function delayedImpact(p,pos,target){
  const area=p.fall?footprints[attackShape(p)][target]:[];
  const grazed=!!p.fall&&!area.includes(pos);
  const meteor=grazed?Math.floor(p.fall/2):p.fall;
+ return {area,grazed,meteor}
+}
+function damage(g,p,own,other,extra,move,aim){
+ const pos=move??position(p),target=aim??position(p);
+ const {area,grazed,meteor}=delayedImpact(p,pos,target);
  const incoming=other.hit+meteor+extra;
  const total=own.guard+(p.shield||0);
  const blocked=Math.min(total,incoming);
@@ -286,7 +291,7 @@ function selectCard(g,i){
  if(g.phase!=='battle'||!Number.isInteger(i)||i<0||i>4)return;
  if(g.swap){
   const p=g.me;
-  p.deck.push(p.hand[i]);p.hand[i]=p.deck.splice(Math.floor(Math.random()*(p.deck.length-1)),1)[0];
+  p.deck.push(p.hand[i]);p.hand[i]=p.deck.splice(Math.floor(random()*(p.deck.length-1)),1)[0];
   g.picks=[];g.spent.push(6);g.swap=false;return;
  }
  if(!g.plan.length)g.picks=g.picks[0]===i?[]:[i];
@@ -295,3 +300,7 @@ function selectCard(g,i){
   else if(g.picks.length<runeLimit(g))g.picks.push(i);
  }
 }
+
+return {kits,spells,runes,sigils,personal,personalBase,privateIds,enemies,zones,recipe,pick,draw,balanced,validDeck,cells,position,neighbors,footprints,attackShape,legalOrder,runeLimit,predictOrder,resolvePair,applyHit,fighter,begin,resetPowers,newGame,fog,eye,active,magic,planTurn,spend,delayedImpact,damage,outcome,offers,finish,settle,advance,take,redraw,selectCard};
+}
+if(typeof module!=='undefined')module.exports=createRules;

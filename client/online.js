@@ -48,7 +48,7 @@ function leaveRoom(error=''){
   if(r.code&&!error)request(r,{op:'leave'}).catch(()=>{});
   sessionStorage.removeItem('duelRoom');anim=null;g=r.solo;
  }
- view='';modal.close();closeForge();if(r?.fromHome||!r&&!$('home').hidden)homeScreen();else render();if(error)lobby(error)
+ view='';modal.close();closeStudy();closeForge();if(r?.fromHome||!r&&!$('home').hidden)homeScreen();else render();if(error)lobby(error)
 }
 function connectRoom(invite,resume){
  if(room)return;
@@ -135,10 +135,11 @@ function receive(packet){
  if(g.online&&state.seq<g.seq)return;
  r.waiting=packet.waiting;r.end=Date.now()+packet.ms;
  if(anim){anim=null}
- closeForge();hideHome();modal.close();view='';
+ closeStudy();closeForge();hideHome();modal.close();view='';
  function apply(){
   if(room!==r)return;
   const tied=state.round>g.round&&state.result==='무승부';
+  if(!g.online)for(const hit of [...state.log].reverse())recordCombat(hit,'hero'+state.rival);
   g=state;render();tick();
   if(tied)toast('무승부 · 같은 각인으로 재결투');
   if(g.step==='reward'||g.step==='done')duelDialog();
@@ -146,6 +147,7 @@ function receive(packet){
  }
  if(packet.fx&&g.online){
   const hit=packet.fx;
+  recordCombat(hit,'hero'+state.rival);
   $('summary').innerHTML='<strong>'+(hit.a.signature||hit.a.name)+'</strong><span>상대 · '+(hit.b.signature||hit.b.name)+'</span>';
   $('notice').innerHTML='';$('cast').disabled=true;
   animateCast(hit,apply)

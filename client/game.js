@@ -140,7 +140,7 @@ function render(){
  $('logo').innerHTML=icon('logo');
  $('route').innerHTML=(g.stage+1)+'장　'+zones[g.stage]+'<div class="track">'+zones.map((_,i)=>'<i class="'+(i===g.stage?'now':i<g.stage?'done':'')+'"></i>').join('')+'</div>';
  $('route').dataset.click='map';
- $('tools').innerHTML=(g.online?btn('quit','나가기','online'):btn('online','친구 대전','online'))+action('book','주문 도감 (B)','book')+action('sound',muted?'효과음 켜기':'효과음 끄기',muted?'mute':'volume')+action('settings','설정','gear');
+ $('tools').innerHTML=(g.online?btn('quit','나가기','online'):btn('online','친구 대전','online'))+action('book','마법서 (B)','book')+action('sound',muted?'효과음 켜기':'효과음 끄기',muted?'mute':'volume')+action('settings','설정','gear');
  $('help').dataset.click=g.online?'duelInfo':'help';
  $('help').innerHTML=icon('help')+'게임 방법';$('log').innerHTML=icon('log')+'전투 기록';
  const p=g.me,locked=g.plan.length>0,ids=g.picks;
@@ -208,6 +208,7 @@ function pilgrimPanel(){
   stack(btn('home','메인 화면')+btn('depart','순례 시작','primary'))+'</div>'
 }
 function show(name){
+ if(name==='book'){openStudy('book');return}
  view=name;
  if(name==='tradeStep'){
   modal.innerHTML=tradePanel();if(!modal.open)modal.showModal();return
@@ -229,20 +230,12 @@ function show(name){
  row('내 각인',g.relics.map(i=>sigils[i][0]).join(' · ')||'없음')+row('친구 각인',g.opposing.map(i=>sigils[i][0]).join(' · ')||'없음')+'<p>첫 룬 8초 · 조합 16초 · 각인 24초. 첫 룬 공개 후 전용 마법을 누르면 집중 소모 없이 기본 주문에 더해집니다. 시간 초과 시 공개한 한 장만 시전합니다. 도감을 열어도 시간은 흐릅니다.</p>'+fieldGuide;break;
  case 'help':
  title='순례자의 길잡이';intro='여섯 결투에서 살아남아 잃어버린 이름을 되찾으세요.';
- body='<p>① 손에서 룬 한 장을 고르고 <b>첫 룬 공개</b>를 누르세요. 상대도 첫 룬을 동시에 공개합니다. 이제 첫 장은 고정됩니다.</p><p>② 최대 두 장을 더하거나 바로 <b>주문 시전</b>을 누르세요. 첫 장은 무료이고 추가 룬마다 집중 1을 씁니다. 매 턴 1 회복하며 최대 2입니다. 순서와 관계없이 조합이 완성됩니다.</p><p>③ 이번 턴의 보호막은 일반 피해와 예약된 운석을 막습니다. 관통과 7턴부터 양쪽에 2씩 증가하는 안개 피해는 막지 못합니다. 동시에 쓰러지면 음수까지 비교해 체력이 높은 쪽이 이깁니다.</p><p>④ 사용한 만큼 다시 뽑고, 덱이 비면 버린 룬을 섞습니다. 전투 후 체력은 이어지고 각인은 이번 순례 동안 유지됩니다. 패배하면 새로 시작합니다.</p>'+row('1 ~ 5','룬 선택 / 해제')+row('Enter · Esc','공개 및 시전 · 되돌리기')+row('B · L','주문 도감 · 전투 기록')+fieldGuide+stack(btn('book','주문 도감'));
+ body='<p>① 손에서 룬 한 장을 고르고 <b>첫 룬 공개</b>를 누르세요. 상대도 첫 룬을 동시에 공개합니다. 이제 첫 장은 고정됩니다.</p><p>② 최대 두 장을 더하거나 바로 <b>주문 시전</b>을 누르세요. 첫 장은 무료이고 추가 룬마다 집중 1을 씁니다. 매 턴 1 회복하며 최대 2입니다. 순서와 관계없이 조합이 완성됩니다.</p><p>③ 이번 턴의 보호막은 일반 피해와 예약된 운석을 막습니다. 관통과 7턴부터 양쪽에 2씩 증가하는 안개 피해는 막지 못합니다. 동시에 쓰러지면 음수까지 비교해 체력이 높은 쪽이 이깁니다.</p><p>④ 사용한 만큼 다시 뽑고, 덱이 비면 버린 룬을 섞습니다. 전투 후 체력은 이어지고 각인은 이번 순례 동안 유지됩니다. 패배하면 새로 시작합니다.</p>'+row('1 ~ 5','룬 선택 / 해제')+row('Enter · Esc','공개 및 시전 · 되돌리기')+row('B · L','마법서 · 전투 기록')+fieldGuide+stack(btn('book','마법서'));
  break;
  case 'map':
  title='순례의 여정';intro='최고 기록　'+best+' / 6 승';
  body=zones.map((z,i)=>row((i+1)+'장　'+z,(g.history[i]!=null?'승리 · '+ally(g.history[i]):i===g.stage?'현재 전투':'미답지'))).join('')+stack(btn('relics','보유 각인'));
  break;
- case 'book':
- title='주문 도감';intro=$('home').hidden?'총 83종　·　현재 시전 가능한 조합에 ✦ 표시':'총 83종 · 룬을 조합해 주문을 완성하세요';
- body=Object.keys(spells).sort((a,b)=>a.length-b.length||a.localeCompare(b)).map(k=>{
-  const [name,hit,guard,pierce,heal,fall]=spells[k];
-  const hand=[...g.me.hand];
-  const ok=$('home').hidden&&k.length<=runeLimit(g)&&(!g.plan.length||k.includes(g.me.hand[g.picks[0]]))&&[...k].every(x=>{const i=hand.indexOf(+x);if(i<0)return false;hand.splice(i,1);return true});
-  return {ok,html:row((ok?'✦ ':'')+name,'<span>'+names(k)+'</span>　'+desc({hit,guard,pierce,heal,fall}))}
- }).sort((a,b)=>b.ok-a.ok).map(a=>a.html).join('');break;
  case 'enemy':
  title=ally(g.foe.id);intro=enemies[g.foe.id][3];body=row('체력',g.foe.hp+' / '+enemies[g.foe.id][1])+row('선호 룬',runeText(g.pref))+row('남은 덱',g.foe.deck.length+'장');break;
  case 'relics':
@@ -253,7 +246,7 @@ function show(name){
  title='나의 룬 덱';intro='각 룬 3장씩 총 18장. 덱이 비면 버린 룬을 섞습니다.';
  body='<div id="gallery">'+runes.map((name,i)=>'<div><div class="card '+(i>=3?'other':'')+'" style="--pos:'+i%3*50+'%"><div class="art"></div>'+edge+'<b>'+name+'</b></div><span>'+['즉시 피해','보호막','관통','회복','지연 피해','복합 공격'][i]+'</span></div>').join('')+'</div>'+
  ['hand','deck','used'].map((part,i)=>row(['손패','뽑을 덱','버린 룬'][i],runes.map((r,j)=>r+' '+g.me[part].filter(x=>x===j).length).join('　'))).join('')+
- '<p>슬라네의 샘에서 생명을, 리르의 바다에서 파도를, 루의 창에서 빛을 새겼습니다. 파도 주문의 예약 피해는 다음 턴에 보호막으로 막을 수 있습니다.</p>'+stack(btn('book','주문 도감'));break;
+ '<p>슬라네의 샘에서 생명을, 리르의 바다에서 파도를, 루의 창에서 빛을 새겼습니다. 파도 주문의 예약 피해는 다음 턴에 보호막으로 막을 수 있습니다.</p>'+stack(btn('book','마법서'));break;
  case 'log':{
  title='전투 기록';intro=ally(g.foe.id)+' · '+g.log.length+'턴 진행';
  const report=d=>(d.area?.length?'조준 '+cellName(d.target)+' · 위치 '+cellName(d.pos)+(d.grazed?' · 빗맞음':' · 적중')+' / ':'')+(d.shield?'이월 '+d.shield+' · ':'')+'일반 '+d.incoming+' − 흡수 '+d.blocked+' + 관통 '+d.pierce+(d.ward?' (묘지기 −'+d.ward+')':'')+' · 회복 '+d.heal+' → 체력 '+d.hp;
@@ -304,6 +297,8 @@ modal.addEventListener('cancel',e=>{e.preventDefault();hide()});
 function command(cmd){
  if(anim)return;
  const [key,value]=cmd.split(':'),i=Number(value);
+ if(studyDialog.open){studyAction(key,value);return}
+ if(key==='lab'||key==='book'){openStudy(key);return}
  if(forge.open){forgeAction(key,value);return}
  if(handleMenu(key))return;
  if(key==='card'&&g.me.hand[i]!=null)sound(['ember','rock','soul','leaf','tide','sun'][g.me.hand[i]]);
@@ -346,7 +341,7 @@ function command(cmd){
   $('summary').innerHTML='<strong>'+r.a.name+'</strong><span>상대 · '+r.b.name+'</span>';
    $('cast').disabled=true;
    $('notice').innerHTML=r.a.reflect?'<strong class="tag">마안 반사 · 상대에게 피해 12</strong>':'';
-  animateCast(r,()=>{settle(g,r);if(['rest','boss'].includes(g.phase)){g.afterTrade=g.phase;g.phase='tradeStep'}render();if(g.phase!=='battle')sound('win')});return
+  animateCast(r,()=>{recordCombat(r,'solo'+g.foe.id);settle(g,r);if(['rest','boss'].includes(g.phase)){g.afterTrade=g.phase;g.phase='tradeStep'}render();if(g.phase!=='battle')sound('win')});return
  }
  case 'take':
   take(g,i);
@@ -381,7 +376,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&e.target.closest('.field'))return;
- if(!$('home').hidden||forge.open||modal.open||anim||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
+ if(studyDialog.open||!$('home').hidden||forge.open||modal.open||anim||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
  const cmd=({'Enter':'go','Escape':'undo','b':'book','l':'log'})[e.key]||(/^[1-5]$/.test(e.key)?'card:'+(+e.key-1):null);
  if(cmd){e.preventDefault();command(cmd)}
 });

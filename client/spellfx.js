@@ -72,15 +72,16 @@ const glyphs={
  eye:'M-12 0Q0 -13 12 0Q0 13 -12 0ZM0 -6Q-5 0 0 6Q5 0 0 -6'
 };
 const symbols=Object.fromEntries(Object.entries(glyphs).map(([k,v])=>[k,new Path2D(v)]));
-function paintSymbol(shape,x,y,size,color,angle,alpha,side){
- ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(-side*size/11,size/11);
- ctx.globalCompositeOperation='source-over';ctx.globalAlpha=alpha;
- ctx.shadowBlur=size*.55;ctx.shadowColor=color;ctx.fillStyle=color+'77';
- ctx.strokeStyle=color;ctx.lineWidth=1.8;ctx.lineJoin='round';
- ctx.fill(symbols[shape]);ctx.stroke(symbols[shape]);
- ctx.shadowBlur=0;ctx.strokeStyle='#ffffdf';ctx.lineWidth=.5;ctx.stroke(symbols[shape]);ctx.restore()
+function paintSymbol(shape,x,y,size,color,angle,alpha,side,ctxOverride){
+ const brush=ctxOverride||ctx;
+ brush.save();brush.translate(x,y);brush.rotate(angle);brush.scale(-side*size/11,size/11);
+ brush.globalCompositeOperation='source-over';brush.globalAlpha=alpha;
+ brush.shadowBlur=size*.55;brush.shadowColor=color;brush.fillStyle=color+'77';
+ brush.strokeStyle=color;brush.lineWidth=1.8;brush.lineJoin='round';
+ brush.fill(symbols[shape]);brush.stroke(symbols[shape]);
+ brush.shadowBlur=0;brush.strokeStyle='#ffffdf';brush.lineWidth=.5;brush.stroke(symbols[shape]);brush.restore()
 }
-function playScore(score,src,dst,t,side,colors,aura=false){
+function playScore(score,src,dst,t,side,colors,aura=false,brush){
  const [motion,...shapes]=score.split(' ');
  const [x,y,r]=src,[dx,dy]=dst;
  const p=Math.min(1,t*2),f=Math.sin(Math.PI*p),fade=Math.min(1,t*10,(1-t)*4);
@@ -109,7 +110,7 @@ function playScore(score,src,dst,t,side,colors,aura=false){
     if(motion==='nova')A=angle;break
    }
   }
-  paintSymbol(shape,X,Y,size*(.55+.45*p+.2*f),col,A,fade,side);
+  paintSymbol(shape,X,Y,size*(.55+.45*p+.2*f),col,A,fade,side,brush);
  }
 }
 function spellScene(s,dmg,src,dst,t,side){

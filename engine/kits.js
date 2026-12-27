@@ -1,3 +1,5 @@
+'use strict';
+function createKits(){
 // Both the worker and the client use these definitions for previews and resolution.
 const kits=[
  {name:'은빛 기사',role:'수호',passive:'은빛 맹세',when:'빛을 포함하면',limit:2,bonus:{guard:2},test:s=>s.key.includes('5'),
@@ -32,3 +34,7 @@ function empower(g,p,s){
  }
  return s
 }
+
+return {kits,empower};
+}
+if(typeof module!=='undefined')module.exports=createKits;

@@ -62,7 +62,7 @@ function homeScreen(){
  $('home').innerHTML='<div class="hTools">'+action('homeSound','효과음',muted?'mute':'volume')+action('homeMotion',quiet?'전체 연출 켜기':'간소화 연출 켜기',quiet?'lock':'star')+action('help','게임 방법','help')+'</div>'+
  '<div class="landing"><div class="menu"><div class="crest">'+icon('logo')+'</div><h1>RUNEVOW</h1><div class="kTitle">룬 바 우</div>'+
  '<div class="menuList">'+(resume?choice('resume','fire','순례 계속 · '+(g.stage+1)+' / 6'):'')+
- choice('prepare','logo',resume?'새 순례':'순례 시작')+choice('online','shield','친구 대전')+choice('forge','stone','덱 공방')+choice('book','book','주문 도감')+'</div></div>'+
+ choice('prepare','logo',resume?'새 순례':'순례 시작')+choice('online','shield','친구 대전')+choice('lab','star','마법 연구실')+choice('book','book','마법서')+choice('forge','stone','덱 공방')+'</div></div>'+
  '<div class="showcase"><div class="effigy">'+$('dial').innerHTML+portrait(id)+'</div><div class="heroSwitch">'+
  btn('prevHero','〈','cycle')+'<div><span>'+k.role+'　·　'+k.spell+'</span><strong>'+k.name+'</strong></div>'+btn('nextHero','〉','cycle')+'</div>'+
  btn('forge',icon('stone')+safeText(d.name)+'　·　18장','deckLink')+'</div></div>';
@@ -93,28 +93,30 @@ function spellDesc(key){
  return desc({hit,guard,pierce,heal,fall})
 }
 function forgeHero(){return room?.packet?room.packet.faces[room.host?0:1]:editing?candidate:library.hero}
-function openForge(index=library.active??forgeHero(),source){
+function openForge(index=library.active??forgeHero(),source,pin){
  const d=source||deckAt(index)||presets[forgeHero()];
- draft={...d,index,counts:[...d.counts],past:[],base:d.counts};
+ draft={...d,index,counts:[...d.counts],past:[],base:d.counts,pin};
+ if(pin){draft.target=pin;draft.dirty=pin!==d.target}
  forge.innerHTML='<div class="forgeTitle"><h1>덱 공방</h1>'+btn('exitForge','닫기')+'</div>'+
  '<div class="bench"><section><label for="library">덱 선택</label><select id="library"></select>'+
  '<label for="deckName">덱 이름</label><input id="deckName" maxlength="20">'+
  '<div class="rowBtns">'+btn('copyDeck','복사')+btn('deleteDeck','삭제')+'</div>'+
  '<p id="synergy"></p></section><section><div class="forgeTitle"><b>룬 구성　18 / 18</b>'+btn('undoDeck','되돌리기')+'</div><div id="stones"></div><p id="forgeHint"></p></section>'+
- '<section><label for="target">목표 주문</label><select id="target"></select><div id="analysis"></div>'+btn('sample','첫 손패 연습')+'<div id="sample"></div></section></div>'+
+ '<section><label for="target">목표 주문</label><select id="target"></select><div id="analysis"></div>'+btn('lab','목표 주문 실험')+btn('sample','첫 손패 연습')+'<div id="sample"></div></section></div>'+
  '<div id="forgeMsg" role="status"></div><div class="rowBtns">'+btn('resetDeck','추천 덱')+btn('useDeck','이 덱으로 준비','primary')+'</div>';
  $('library').innerHTML=[...presets,...library.slots].map((s,i)=>s?'<option value="'+i+'">'+(i<8?heroes[i]:'내 덱 '+(i-7))+' · '+safeText(s.name)+'</option>':'').join('')+(index<0?'<option value="-1">새 덱</option>':'');
  $('library').value=index;
  $('library').onchange=e=>{
   const target=Number(e.target.value);
-  if(!discardDraft()){e.target.value=index;return}
-  openForge(target)
+  const onlyPin=draft.pin&&draft.name===d.name&&draft.counts.every((n,i)=>n===d.counts[i]);
+  if(!onlyPin&&!discardDraft()){e.target.value=index;return}
+  openForge(target,undefined,draft.pin)
  };
  $('deckName').value=d.name;
  $('deckName').oninput=e=>{draft.name=e.target.value;draft.dirty=true;refreshDeck()};
  $('target').innerHTML=spellIds.map(k=>'<option value="'+k+'">'+spells[k][0]+' · '+[...k].map(i=>runes[i]).join('+')+'</option>').join('');
- $('target').value=d.target;
- $('target').onchange=e=>{draft.target=e.target.value;draft.dirty=true;refreshDeck()};
+ $('target').value=draft.target;
+ $('target').onchange=e=>{draft.pin=undefined;draft.target=e.target.value;draft.dirty=true;refreshDeck()};
  const hero=kits[forgeHero()];
  $('synergy').textContent=hero.name+' · '+hero.passive+'\n'+hero.when+' '+desc(hero.bonus)+' 추가';
  refreshDeck();
@@ -163,7 +165,7 @@ function forgeAction(key,v){
  if(key==='undoDeck'){
   if(d.swap!=null)d.swap=null;else if(d.past.length)d.counts=d.past.pop()
  }
- if(key==='resetDeck'){if(discardDraft())openForge(forgeHero());return}
+ if(key==='resetDeck'){if(discardDraft())openForge(forgeHero(),undefined,d.pin);return}
  if(key==='sample'){
   const hand=fighter(0,30,false,d.counts).hand;
   $('sample').innerHTML=hand.map(runeText).join(' · ');return

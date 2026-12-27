@@ -1,6 +1,5 @@
-const fs=require('node:fs');
 const assert=require('node:assert/strict');
-const src=['kits','engine','duel'].map(k=>fs.readFileSync('client/'+k+'.js','utf8')).join('\n');
+const {Duel,kits,magic}=require('./engine')();
 function test(){
  const moves=[[5],[0],[0,1],[3],[1],[2],[0,1,2],[4,4]];
  for(let id=0;id<8;id++){
@@ -28,4 +27,4 @@ function test(){
  }
  console.log('8 kits: passive caps, previews, privacy, one use, timeouts and resets passed')
 }
-new Function('assert',src+'\n('+test.toString()+')()')(assert);
+test();
