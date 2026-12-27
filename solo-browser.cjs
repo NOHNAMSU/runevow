@@ -13,7 +13,7 @@ const assert=require('node:assert/strict');
   await click('pickhero:'+id);
   assert(await p.evaluate(i=>document.querySelector('.pilgrim').innerText.includes(kits[i].spell),id));
  }
- await p.screenshot({path:'pilgrimage.jpg'});
+ if(process.env.QA_SHOTS)await p.screenshot({path:'pilgrimage.jpg'});
  await click('depart');
  await p.evaluate(()=>{
   const pool=[...g.me.hand,...g.me.deck];
@@ -27,7 +27,7 @@ const assert=require('node:assert/strict');
  for(let n=0;n<8&&await p.evaluate(()=>g.phase==='battle');n++){
   await p.keyboard.press('1');await p.keyboard.press('Enter');await p.keyboard.press('2');await p.keyboard.press('Enter');await p.waitForFunction(()=>!anim)
  }
- await p.waitForSelector('.exclusive');await p.screenshot({path:'reward-new.jpg'});
+ await p.waitForSelector('.exclusive');if(process.env.QA_SHOTS)await p.screenshot({path:'reward-new.jpg'});
  const first=await p.evaluate(()=>g.options[3]);await click('alt:'+first);
  const next=await p.evaluate(()=>g.options[3]);assert.notEqual(first,next);
  await click('take:'+next);await click("skipTrade");await click('path:2');await p.reload();

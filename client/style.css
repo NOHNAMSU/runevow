@@ -1,4 +1,25 @@
 *{box-sizing:border-box}
+/* Both players see the same orientation. The grid occupies the portrait slot. */
+.field{position:relative;display:grid;justify-items:center;align-items:center;--accent:#ffd886;color:var(--accent)}
+.field.travel{--accent:#8bffdc}
+.field .portrait{opacity:.32}
+.fieldTitle{position:absolute;bottom:100%;font-size:16px;white-space:nowrap;padding:0 8px;background:#04141de6;border:thin solid currentColor;border-radius:8px}
+.cells{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8px}
+.cells button{min-width:0;min-height:0;border:thin solid currentColor;border-radius:8px;background:#08191cec;font-size:24px;font-weight:bold}
+.cells button:disabled{border-color:#73848070;background:#06121699;color:#90a6a1}
+.cells .covered{background:#936125ad}
+.cells button:hover:enabled,.fieldTitle:hover{background:#345c59}
+.cells button:active:enabled{background:#836032}
+.cells button:focus-visible{outline:solid white;outline-offset:0}
+.cells button[aria-pressed=true]{background:var(--accent);color:#092224;box-shadow:0 0 16px var(--accent)}
+.cells .impact:disabled{border-color:#ffb286;background:#a0381ecc;color:white}
+.carry{color:#99dcff;white-space:nowrap}
+@media(max-aspect-ratio:4/5){
+ .field .portrait{width:13rem}
+ .fieldTitle{bottom:auto;top:100%;font-size:16px}
+ .unit:has(.field) h2{margin-top:32px}
+ .cells{gap:0}
+}
 #invite{display:block;width:100%;font:inherit;text-align:center;border:thin solid #ab945f;background:#041216;color:#9affe8;padding:1rem;user-select:all}
 #brand>span:last-child{letter-spacing:.25em}
 #brand small{font-size:.625em}

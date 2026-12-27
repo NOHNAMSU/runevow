@@ -52,6 +52,7 @@ async function handle(req,bucket){
    const updated=await bucket.put(key,JSON.stringify(r),{onlyIf:obj?{etagMatches:obj.etag}:{etagDoesNotMatch:'*'},customMetadata:{expires:String(r.expires)}});
    if(!updated)continue
   }
+  if(op==='poll'&&msg.version===r.version)return reply({unchanged:true});
   const base={code,host:i===0,faces:r.faces,ready:r.ready,count:r.users.length,version:r.version};
   if(!d)return reply({...base,ownDeck:r.ready[i]?r.builds[i]:null});
   const state=d.view(i);

@@ -23,8 +23,7 @@ const assert=require('node:assert/strict');
  const hit=(p,c)=>p.locator('[data-click="'+c+'"]:visible').last().click();
  const snap=async(p,file)=>{if(process.env.QA_SHOTS)await p.screenshot({path:'../'+file+'.jpg'})};
  for(const [i,p] of [a,b].entries()){
-  await snap(p,'start'+i);
-  await hit(p,'forge');await snap(p,'work'+i);
+  await hit(p,'forge');
   assert(await p.evaluate(()=>forge.scrollWidth<=forge.clientWidth+1));
   await p.selectOption('#library',i?'5':'2');
   await p.fill('#deckName',i?'마녀':'화염');
@@ -34,6 +33,23 @@ const assert=require('node:assert/strict');
  }
  await hit(a,'prepare');await hit(a,'depart');
  assert.deepEqual(await a.evaluate(()=>g.build),[4,3,3,2,3,3]);
+ // Force a symmetric delayed turn in isolated test pages, then restore the save.
+ for(const [i,p] of [a,b].entries()){
+  if(i){await hit(p,'prepare');await hit(p,'depart')}
+  await p.evaluate(()=>{
+   g.foe.id=0;g.foe.hp=30;
+   g.me.fall=9;g.me.source='024';g.me.shield=2;g.foe.fall=15;g.foe.source='012';
+   quiet=true;render()
+  });
+  await hit(p,'card:0');await hit(p,'go');
+  await hit(p,'move:3');await hit(p,'aim:0');
+  await snap(p,'tactics'+i);
+  assert.deepEqual(await p.evaluate(()=>[g.tactic.move,g.tactic.aim,runeLimit(g)]),[3,0,2]);
+  await p.reload();await p.waitForSelector('.cells');
+  await hit(p,'go');await p.waitForFunction(()=>!anim);
+  assert.deepEqual(await p.evaluate(()=>[g.me.pos,g.log[0].right.target]),[3,0]);
+  if(i){await hit(p,'settings');await hit(p,'home')}
+ }
  const result=await a.evaluate(()=>{
   const keys=Object.keys(spells);
   for(const key of keys){
@@ -53,8 +69,12 @@ const assert=require('node:assert/strict');
  assert.deepEqual(result,[83,83,8,'21.1','36.3']);
  await hit(a,'settings');await hit(a,'home');await hit(a,'online');await hit(a,'host');
  await a.waitForSelector('#invite');
+ const idle=await a.evaluate(async()=>request(room,{op:'poll',version:room.version}));
+ assert.deepEqual(idle,{unchanged:true});
  const invite=await a.inputValue('#invite');
  await b.goto(url+new URL(invite).hash);await b.waitForSelector('#invite');
+ await hit(a,'face:7');
+ await a.waitForSelector('[data-click="face:7"][aria-pressed="true"]');
  await hit(a,'ready');await a.waitForSelector('[data-click=unready]');
  await hit(b,'ready');
  for(const [i,p] of [a,b].entries()){
@@ -68,8 +88,15 @@ const assert=require('node:assert/strict');
  }
  await a.waitForFunction(()=>g.turn===2);
  await b.reload();await b.waitForFunction(()=>g.online&&g.turn===2);
+ for(const p of [a,b]){await hit(p,'card:0');await hit(p,'go')}
+ await a.waitForFunction(()=>g.step==='cast');
+ await b.waitForFunction(()=>g.step==='cast');
+ await hit(b,'move:3');await hit(a,'aim:3');
+ await hit(a,'go');await hit(b,'go');
+ await a.waitForFunction(()=>g.turn===3);
+ assert.deepEqual(await a.evaluate(()=>[g.foe.pos,g.log[0].right.target,g.log[0].right.grazed]),[3,3,false]);
  await a.evaluate(()=>leaveRoom());
  assert.equal(errors.length,0);
- console.log('Desktop/mobile, custom decks, 83 spells, 8 signatures, online turn and reconnect passed')
+ console.log('Desktop/mobile, custom decks, 83 spells, 8 signatures, online turns, targeting, movement and reconnect passed')
  }finally{server?.close();await browser.close()}
 })()

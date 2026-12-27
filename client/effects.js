@@ -157,7 +157,7 @@ function displayMagic(r,t){
    if(s.signature)label(s.name,x,y+rad+u*1.3,'#fff5c3',1)
   }
   else{
-   label(dmg.amount?'−'+dmg.amount:'방어',x,y-u*(t-.5)*4,dmg.amount?'#ffae85':'#a1e7ff',2);
+   label((dmg.grazed?'빗맞음 ':'')+(dmg.amount?'−'+dmg.amount:'방어'),x,y-u*(t-.5)*4,dmg.amount?'#ffae85':'#a1e7ff',2);
    if(dmg.blocked||dmg.heal)label([dmg.blocked?'흡수 '+dmg.blocked:'',dmg.heal?'회복 +'+dmg.heal:''].join(' '),x,y+u*2,'#a7ffeb',1)
   }
   ctx.globalCompositeOperation='lighter'
@@ -173,9 +173,10 @@ function runePulse(i,rune){
 const sparks=Array.from({length:60},()=>[Math.random(),Math.random(),Math.random()]);
 function frame(now){
  requestAnimationFrame(frame);
+ if(!anim&&(!$('home').hidden||$('modal').open))return;
  if(!anim&&now-last<(quiet?500:32))return;
  last=now;ctx.clearRect(0,0,w,h);
- if(!quiet&&$('home').hidden&&!$('modal').open){
+ if(!quiet){
   ctx.globalCompositeOperation='lighter';
   for(const [x,y,z] of sparks){
    const f=(y+now*(.000035+.00004*z))%1;
@@ -198,7 +199,7 @@ function frame(now){
  }
  if(!anim)return;
  const t=(now-anim.start)/(quiet?160:1350);
- if(t>=.5&&!anim.impact){anim.impact=true;sound('blast')}
+ if(t>=.5&&!anim.impact){anim.impact=true;revealFields(anim.r);sound('blast')}
  if(t<1)displayMagic(anim.r,t);
  else{const done=anim.done;anim=null;done()}
 }

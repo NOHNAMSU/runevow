@@ -1,7 +1,6 @@
 'use strict';
 let room=null;
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const roomId=code=>'runevow-v1-'+code;
 const invitation=code=>'https://runevow.newghat32.chatgpt.site/#join='+code;
 function openInvitation(){
  if(room||!location.hash.startsWith('#join='))return;
@@ -30,11 +29,9 @@ function lobby(message=''){
   connectRoom(code)
  }
 }
-function pending(text,ready=false){
+function pending(text){
  view='pending';
- modal.innerHTML='<h1>'+text+'</h1>'+(ready?
-  '<p class="desc">이 창을 열어 두세요. 친구가 링크를 열면 바로 결투가 시작됩니다.</p><input id="invite" readonly aria-label="친구 초대 링크" value="'+invitation(room.code)+'">'+stack(btn('copy','초대 링크 복사','primary'))+'<p class="desc">직접 입장할 때 쓰는 코드</p><div class="code">'+room.code+'</div>':'<p class="desc">연결을 확인하고 있습니다.</p>')+stack(btn('leave','취소'));
- if(ready)$('invite').onclick=()=> $('invite').select()
+ modal.innerHTML='<h1>'+text+'</h1><p class="desc">연결을 확인하고 있습니다.</p>'+stack(btn('leave','취소'))
 }
 const heroes=kits.map(k=>k.name);
 function kitText(id,charges,available=true){
@@ -72,10 +69,13 @@ async function sync(body={op:'poll'}){
  clearTimeout(r.timer);
  const n=++r.session;
  try{
-  const packet=await request(r,body);
+  const packet=await request(r,body.op==='poll'&&!anim?{...body,version:r.version}:body);
   if(room!==r||n!==r.session)return;
   if(packet.error){leaveRoom(packet.error);return}
   r.fail=0;
+  $('retryMsg')?.remove();
+  if(packet.unchanged){r.timer=setTimeout(()=>sync(),g.online?750:1200);return}
+  if(packet.state&&anim&&body.op==='poll'){r.timer=setTimeout(()=>sync(),400);return}
   const changed=packet.version!==r.version;
   Object.assign(r,{version:packet.version,code:packet.code,host:packet.host,faces:packet.faces});
   sessionStorage.setItem('duelRoom',JSON.stringify([r.code,r.token]));
@@ -103,7 +103,7 @@ async function sync(body={op:'poll'}){
 function submit(kind,data){
  if(!room||room.waiting||!g.online)return;
  room.waiting=true;
- sync({op:'action',seq:g.seq,kind,data,special:kind==='play'&&!!g.special});
+ sync({op:'action',seq:g.seq,kind,data,tactic:g.step==='cast'?g.tactic:undefined,special:kind==='play'&&!!g.special});
  if(g.step==='reward')duelDialog();else render()
 }
 function waitingRoom(p){

@@ -16,7 +16,7 @@ class Duel {
   this.step('open');
  }
  step(phase){
-  this.special=[false,false];
+  this.orders=[{},{}];this.special=[false,false];
   this.phase=phase;this.seq++;this.locked=[null,null]
  }
  view(i){
@@ -27,7 +27,7 @@ class Duel {
    online:true,phase:'battle',stage:0,turn:this.turn,round:this.round,
    hero:this.faces[i],rival:this.faces[j],charges:this.charges[i],available:this.available[i],
    rivalCharges:this.charges[j],rivalAvailable:this.available[j],special:this.special[i],
-   me:this.fighters[i],foe:{id:8,hp:p.hp,fall:p.fall,source:p.source,focus:p.focus,hand:visible,deck:{length:p.deck.length}},
+   me:this.fighters[i],tactic:this.orders?.[i]||{},foe:{id:8,pos:position(p),shield:p.shield||0,hp:p.hp,fall:p.fall,source:p.source,focus:p.focus,hand:visible,deck:{length:p.deck.length}},
    picks:revealed?[this.first[i]]:[],plan:revealed?[0]:[],
    relics:this.relics[i],opposing:this.relics[j],spent:this.spent[i],log:this.log[i],
    score:[this.score[i],this.score[j]],step:this.phase,seq:this.seq,
@@ -35,7 +35,7 @@ class Duel {
    result:this.winner===-1?'무승부':this.winner===i?'승리':'패배'
   }
  }
- act(i,{seq,kind,data,special=false}){
+ act(i,{seq,kind,data,special=false,tactic={}}){
   if(seq!==this.seq||this.locked[i]!==null||this.phase==='done')return false;
   if(typeof special!=='boolean'||special&&(!this.available[i]||kind!=='play'||this.phase!=='cast'))return false;
   const p=this.fighters[i];
@@ -53,6 +53,11 @@ class Duel {
    if(kind!=='play'||!Array.isArray(data)||!data.length||data.length>p.focus+1||
     new Set(data).size!==data.length||data.some(n=>!Number.isInteger(n)||n<0||n>4))return false;
    if(this.phase==='open'?data.length!==1:data[0]!==this.first[i])return false;
+  }
+  if(this.phase==='cast'){
+   if(!legalOrder(p,this.fighters[1-i],tactic,data.length))return false;
+   this.orders??=[{},{}];
+   this.orders[i]={move:tactic.move,aim:tactic.aim}
   }
   this.special[i]=special;
   this.locked[i]=data;
@@ -78,15 +83,15 @@ class Duel {
  resolve(){
   const views=[this.view(0),this.view(1)];
   const skills=views.map((v,i)=>magic(v,v.me,this.locked[i]));
-  const hits=views.map((v,i)=>damage(v,v.me,skills[i],skills[1-i],0));
+  const pair=resolvePair(...views,...skills,...this.orders);
+  const hits=[pair.left,pair.right];
   for(const i of [0,1]){
    const p=this.fighters[i],j=1-i;
    if(skills[i].passive)this.charges[i]--;
    if(skills[i].signature)this.available[i]=false;
    this.log[i].unshift({turn:this.turn,fog:fog(this),a:skills[i],b:skills[j],left:hits[i],right:hits[j]});
    this.spent[i].push(...skills[i].triggers);
-   p.hp=hits[i].hp;p.fall=skills[j].fall;p.source=skills[j].key;
-   spend(p,this.locked[i],skills[i]);
+   applyHit(p,hits[i],skills[j],this.locked[i],skills[i]);
   }
   this.last=this.log.map(entries=>entries[0]);
   this.first=[null,null];

@@ -6,7 +6,7 @@ const css=(read('style.css')+'\n'+read('workshop.css')).replace(/url\(assets\/(\
  return 'var(--sheet-'+name+')';
 });
 const style=':root{'+[...sheets.values()].join(';')+'}'+css;
-const page=read('index.html').replace('<link rel="stylesheet" href="workshop.css">','').replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+style+'</style>').replace(/<script src="([\w.]+\.js)"><\/script>/g,(_,file)=>file==='peerjs.min.js'?'':'<script>'+read(file)+'\n</script>');
+const page=read('index.html').replace('<link rel="stylesheet" href="workshop.css">','').replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+style+'</style>').replace(/<script src="([\w.]+\.js)"><\/script>/g,(_,file)=>'<script>'+read(file)+'\n</script>');
 fs.mkdirSync('dist/server', { recursive: true });
 if (fs.existsSync('.openai/hosting.json')) {
   fs.mkdirSync('dist/.openai', { recursive: true });

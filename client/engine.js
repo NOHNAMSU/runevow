@@ -88,9 +88,62 @@ const balanced=[3,3,3,3,3,3];
 function validDeck(d){
  return Array.isArray(d)&&d.length===6&&d.every(n=>Number.isInteger(n)&&n>=2&&n<=5)&&d.reduce((a,b)=>a+b,0)===18;
 }
-function fighter(id,hp,first,counts){
+// Delayed spells use simultaneous aim and movement on two independent 3x3 boards.
+const cells=Array.from({length:9},(_,i)=>i);
+const position=p=>p.pos??4;
+const neighbors=cells.map(a=>cells.filter(b=>Math.abs(a%3-b%3)+Math.abs(Math.floor(a/3)-Math.floor(b/3))===1));
+const footprints={
+ row:cells.map(a=>cells.filter(b=>Math.floor(a/3)===Math.floor(b/3))),
+ column:cells.map(a=>cells.filter(b=>a%3===b%3)),
+ square:cells.map(a=>{
+  const origin=Math.min(1,a%3)+3*Math.min(1,Math.floor(a/3));
+  return [origin,origin+1,origin+3,origin+4]
+ }),
+ single:cells.map(a=>[a])
+};
+function attackShape(p){
+ const key=p.source||'';
+ if(key==='012'||key==='444')return 'square';
+ if(key.includes('2'))return 'column';
+ return key.includes('4')?'row':'single';
+}
+function legalOrder(p,foe,order,count){
+ if(!order||typeof order!=='object'||Array.isArray(order))return false;
+ const {move,aim}=order;
+ if(aim!==undefined&&(!foe.fall||!cells.includes(aim)))return false;
+ return move===undefined||!!p.fall&&neighbors[position(p)].includes(move)&&count<=p.focus
+}
+function runeLimit(g){return g.me.focus+1-Number(g.tactic?.move!=null)}
+function predictOrder(p,foe,count){
+ const result={};
+ if(p.fall>0&&count<=p.focus&&Math.random()<.56)result.move=pick(neighbors[position(p)]);
+ if(foe.fall){
+  // Evaluate coverage of plausible moves without inspecting the player's choice.
+  const pos=position(foe),near=neighbors[pos];
+  const areas=footprints[attackShape(foe)];
+  const scored=areas.map(area=>Number(area.includes(pos))*.48+
+   .52*near.filter(n=>area.includes(n)).length/near.length);
+  const best=Math.max(...scored);
+  result.aim=Math.random()<.2?pick(near):pick(cells.filter(i=>scored[i]===best))
+ }
+ return result
+}
+function resolvePair(g1,g2,a,b,one={},two={}){
+ const reflect=!g1.online&&eye(g1);
+ return {
+  left:damage(g1,g1.me,a,b,reflect&&!a.reflect?12:0,one.move,two.aim),
+  right:damage(g2,g1.online?g2.me:g1.foe,b,a,reflect&&a.reflect?12:0,two.move,one.aim)
+ }
+}
+function applyHit(p,result,other,ids,own){
+ p.hp=result.hp;p.fall=other.fall;p.source=other.key;
+ p.pos=result.pos;p.shield=result.shield;
+ if(result.moved)p.focus--;
+ spend(p,ids,own)
+}
 
- const p={id,hp:hp??enemies[id][1],focus:2,fall:0,hand:[],deck:[0,1,2,3,5,4,0,1,2,3,4,5,0,1,2,3,4,5],used:[]};
+function fighter(id,hp,first,counts){
+ const p={id,hp:hp??enemies[id][1],focus:2,fall:0,pos:4,shield:0,hand:[],deck:[0,1,2,3,5,4,0,1,2,3,4,5,0,1,2,3,4,5],used:[]};
  if(validDeck(counts))p.deck=counts.flatMap((n,i)=>Array(n).fill(i));
  else if(first)p.hand=p.deck.splice(0,5);
  while(p.hand.length<5)p.hand.push(draw(p));
@@ -100,7 +153,7 @@ function begin(g,id,hp){
  if(kits[g.hero])resetPowers(g);
  const pref=g.counts?g.counts.indexOf(Math.max(...g.counts)):0;
  Object.assign(g,{me:fighter(0,hp,g.stage===0,g.build),foe:fighter(id),pref:id===6?pref:enemies[id][2],
-  entry:hp,turn:1,phase:'battle',picks:[],plan:[],counts:runes.map(()=>0),spent:[],log:[],swap:false});
+  entry:hp,tactic:{},enemyTactic:{},turn:1,phase:'battle',picks:[],plan:[],counts:runes.map(()=>0),spent:[],log:[],swap:false});
  return g;
 }
 function resetPowers(g){
@@ -148,11 +201,12 @@ function planTurn(g){
   if(ids.length>p.focus+1)continue;
   const s=magic(g,p,ids);
   const pressure=s.hit+s.pierce*1.15+s.fall*.56+Math.min(s.heal,enemies[p.id][1]-p.hp);
-  const defense=Math.min(s.guard,p.fall+4)*.94;
+  const defense=Math.min(s.guard,Math.max(0,p.fall+4-(p.shield||0)))*.94;
   const value=pressure+defense+ids.filter(i=>p.hand[i]===g.pref).length*1.55+Math.random()*(g.stage===0?10:6)-ids.length*1.15;
   if(value>best){best=value;g.plan=ids}
  }
  // Reveal one of the chosen cards, independent of draw order.
+ g.enemyTactic=predictOrder(p,g.me,g.plan.length);
  const open=pick(g.plan);
  g.plan=[open,...g.plan.filter(x=>x!==open)];
 }
@@ -162,19 +216,25 @@ function spend(p,ids,s){
  for(const id of [...ids].sort((a,b)=>b-a))p.used.push(...p.hand.splice(id,1));
  while(p.hand.length<5)p.hand.push(draw(p));
 }
-function damage(g,p,own,other,extra){
- const incoming=other.hit+p.fall+extra;
- const blocked=Math.min(own.guard,incoming);
+function damage(g,p,own,other,extra,move,aim){
+ const pos=move??position(p),target=aim??position(p);
+ const area=p.fall?footprints[attackShape(p)][target]:[];
+ const grazed=!!p.fall&&!area.includes(pos);
+ const meteor=grazed?Math.floor(p.fall/2):p.fall;
+ const incoming=other.hit+meteor+extra;
+ const total=own.guard+(p.shield||0);
+ const blocked=Math.min(total,incoming);
+ const shield=Math.min(3,Math.floor((total-blocked)/2));
  const ward=p===g.me&&other.pierce&&active(g,4)?Math.min(3,other.pierce):0;
  if(ward)own.triggers.push(4);
  const pierce=other.pierce-ward;
  const amount=incoming-blocked+pierce+fog(g);
  const hp=Math.min(enemies[p.id][1],p.hp+own.heal-amount);
- return {hp,amount,blocked,pierce,ward,incoming,heal:hp+amount-p.hp,meteor:p.fall,source:p.source,extra};
+ return {hp,amount,blocked,pierce,ward,incoming,heal:hp+amount-p.hp,meteor,source:p.source,extra,pos,moved:move!=null,shield,grazed,area,target};
 }
 function outcome(g){
  const a=magic(g,g.me,g.picks),b=magic(g,g.foe,g.plan);
- return {a,b,left:damage(g,g.me,a,b,eye(g)&&!a.reflect?12:0),right:damage(g,g.foe,b,a,a.reflect?12:0),turn:g.turn,fog:fog(g)};
+ return {a,b,...resolvePair(g,g,a,b,g.tactic,g.enemyTactic),turn:g.turn,fog:fog(g)};
 }
 function offers(g){
  g.options=[0,3,6].map(i=>pick([i,i+1,i+2].filter(n=>!g.relics.includes(n))));
@@ -201,10 +261,9 @@ function settle(g,r){
  if(a.signature)g.available=false;
  g.special=false;
  g.log.unshift(r);g.counts[g.me.hand[g.picks[0]]]++;
- g.me.hp=left.hp;g.foe.hp=right.hp;g.me.fall=b.fall;g.foe.fall=a.fall;
- g.me.source=b.key;g.foe.source=a.key;
  g.spent.push(...a.triggers);
- spend(g.me,g.picks,a);spend(g.foe,g.plan,b);
+ applyHit(g.me,left,b,g.picks,a);applyHit(g.foe,right,a,g.plan,b);
+ g.tactic={};g.enemyTactic={};
  g.plan=[];g.picks=[];g.swap=false;
  if(g.me.hp<=0||g.foe.hp<=0)finish(g);else g.turn++;
 }
@@ -233,6 +292,6 @@ function selectCard(g,i){
  if(!g.plan.length)g.picks=g.picks[0]===i?[]:[i];
  else if(i!==g.picks[0]){
   if(g.picks.includes(i))g.picks=g.picks.filter(x=>x!==i);
-  else if(g.picks.length<=g.me.focus)g.picks.push(i);
+  else if(g.picks.length<runeLimit(g))g.picks.push(i);
  }
 }
